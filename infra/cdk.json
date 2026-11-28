@@ -3,7 +3,7 @@
   "context": {
     "project": "matchday",
     "region": "us-east-1",
-    "alertEmail": "",
+    "alertEmail": "02230287.cst@rub.edu.bt",
     "githubOwner": "Kinley-pal8",
     "githubRepo": "AS2026_DSO303_FINAL",
     "githubBranch": "main",
