@@ -13,21 +13,36 @@ What exists in this repository, checked against the proposal's requirements and 
 | CDK: 10 stacks | `cdk synth` passes |
 | Web: CST public screens on the new data layer, static export, staff console | Done; local mode checked in headless Chrome (score → live screen, end → approve) |
 
-## Not yet run on AWS
+## Running on AWS (first deploy, 28–29 Nov)
 
-Nothing has been deployed yet. Expect to fix things on the first deploy, especially:
+All 9 stacks deploy to the group's free-plan account (us-east-1). Smoke test on 29 Nov passed:
 
-- REST API → ALB through VPC link v2 (set through CloudFormation overrides; CDK has no L2 for it yet).
-- The VTL templates that send scoring commands to SQS.
-- Docker images (Dockerfiles written, not built here).
-- The Scoring Service as an ECS Fargate service (moved from EKS on 28 Nov: cheaper and fewer moving
-  parts for the demo; the EKS manifests stay in `k8s/scoring`).
+| Check | Result |
+|---|---|
+| Site on CloudFront, every page opens directly | Pass |
+| REST API → VPC link v2 → internal ALB → Fixtures (ECS) → RDS | Pass |
+| FR1 import the CST tournament | Pass: 68 matches; Scoring created 68 MatchState items from `MatchScheduled` |
+| FR11 invite an official; refused outside its role and tournament | Pass (403) |
+| FR2 start, goal, halves, end: API Gateway → SQS → Scoring (ECS) → DynamoDB | Pass |
+| FR3 open page updates without reloading (AppSync subscription) | Pass: goal shown within seconds |
+| FR4 official approves; Step Functions waits, then succeeds | Pass |
+| The scorekeeper who ended a match cannot verify it | Pass (rejected by Scoring) |
+| FR6 standings after approval | Pass: winner 3 points, loser 0 |
+| FR10 event history (`matchEvents`) | Pass |
+
+Fixes the first deploy needed: CodeDeploy is not offered on the free plan (Fixtures now uses ECS
+rolling deploys with rollback); API Gateway needed its account CloudWatch Logs role; CloudFront
+needed a function to serve `page/index.html`; the API WAF 8 KB body rule blocked imports (now
+counted); AppSync list queries returned JSON encoded twice.
+
+Known behaviour: API Gateway caches each authorizer decision for 5 minutes per token, so a newly
+invited member (or an organizer who just created a tournament) should sign in again before acting.
+
+Not yet checked on AWS: FR5 dispute, FR7 bracket, FR8 alert emails, the dashboard's latency metric.
 
 ## Left to do, by week
 
-**Week 1:** account checks (docs/setup.md step 0); first deploy; fix what the deploy finds.
-
-**Week 2 (MVP):** end-to-end football on AWS; X-Ray SDK in both services (the daemon sidecar and
+**Week 2 (MVP):** X-Ray SDK in both services (the daemon sidecar and
 Lambda tracing are in place); organizer screens for creating a tournament and inviting staff
 (today: API + curl); "undo last event" for scorekeepers.
 
