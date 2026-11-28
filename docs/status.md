@@ -29,6 +29,10 @@ All 9 stacks deploy to the group's free-plan account (us-east-1). Smoke test on 
 | The scorekeeper who ended a match cannot verify it | Pass (rejected by Scoring) |
 | FR6 standings after approval | Pass: winner 3 points, loser 0 |
 | FR10 event history (`matchEvents`) | Pass |
+| FR5 dispute: standings do not change | Pass |
+| FR7 last group result places the winner and runner-up in the Round of 16 | Pass |
+| FR8 result email to a team's follower, with team names | Pass |
+| Organizer page: create a tournament, teams, matches, invite staff | Pass |
 
 Fixes the first deploy needed: CodeDeploy is not offered on the free plan (Fixtures now uses ECS
 rolling deploys with rollback); API Gateway needed its account CloudWatch Logs role; CloudFront
@@ -38,7 +42,8 @@ counted); AppSync list queries returned JSON encoded twice.
 Known behaviour: API Gateway caches each authorizer decision for 5 minutes per token, so a newly
 invited member (or an organizer who just created a tournament) should sign in again before acting.
 
-Not yet checked on AWS: FR5 dispute, FR7 bracket, FR8 alert emails, the dashboard's latency metric.
+
+Not yet checked on AWS: the dashboard's latency metric (ECS log metrics).
 
 ## Left to do, by week
 
