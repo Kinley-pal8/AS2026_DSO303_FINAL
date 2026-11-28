@@ -1,16 +1,16 @@
 // Compute: the Fixtures Service on ECS Fargate (blue/green with CodeDeploy) behind an internal ALB,
-// and the EKS cluster that runs the Scoring Service. Destroy this stack between work sessions.
+// and the Scoring Service, a second Fargate service in the same cluster that reads the score queue.
+// (It was planned on EKS; ECS keeps the demo cheaper and simpler. k8s/scoring keeps the manifests.)
+// Destroy this stack between work sessions.
 import { CfnOutput, Duration, RemovalPolicy, Stack, StackProps } from "aws-cdk-lib";
 import * as codedeploy from "aws-cdk-lib/aws-codedeploy";
 import * as cognito from "aws-cdk-lib/aws-cognito";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as ecr from "aws-cdk-lib/aws-ecr";
 import * as ecs from "aws-cdk-lib/aws-ecs";
-import * as eks from "aws-cdk-lib/aws-eks";
 import * as elbv2 from "aws-cdk-lib/aws-elasticloadbalancingv2";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as logs from "aws-cdk-lib/aws-logs";
-import { KubectlV33Layer } from "@aws-cdk/lambda-layer-kubectl-v33";
 import { Construct } from "constructs";
 import type { DataStack } from "./data-stack";
 import type { IntegrationStack } from "./integration-stack";
@@ -22,20 +22,19 @@ export interface ComputeStackProps extends StackProps {
   userPool: cognito.IUserPool;
   fixturesRepo: ecr.IRepository;
   fixturesImageTag: string;
-  eksNodeInstanceType: string;
-  eksSpotNodes: boolean;
+  scoringRepo: ecr.IRepository;
+  scoringImageTag: string;
+  /** AppSync endpoint the Scoring Service publishes changes to. */
+  graphqlUrl: string;
 }
-
-export const SCORING_NAMESPACE = "matchday";
-export const SCORING_SERVICE_ACCOUNT = "scoring";
 
 export class ComputeStack extends Stack {
   readonly alb: elbv2.ApplicationLoadBalancer;
   readonly prodListener: elbv2.ApplicationListener;
   readonly fixturesService: ecs.FargateService;
   readonly deploymentGroup: codedeploy.EcsDeploymentGroup;
-  readonly cluster: eks.Cluster;
-  readonly scoringRole: iam.IRole;
+  readonly scoringService: ecs.FargateService;
+  readonly scoringLogGroup: logs.LogGroup;
 
   constructor(scope: Construct, id: string, props: ComputeStackProps) {
     super(scope, id, props);
@@ -128,47 +127,57 @@ export class ComputeStack extends Stack {
       autoRollback: { failedDeployment: true, stoppedDeployment: true },
     });
 
-    // ---- EKS cluster for the Scoring Service -----------------------------------------------
-    this.cluster = new eks.Cluster(this, "Eks", {
-      clusterName: "matchday",
-      version: eks.KubernetesVersion.V1_33,
-      kubectlLayer: new KubectlV33Layer(this, "Kubectl"),
-      vpc,
-      vpcSubnets: [appSubnets],
-      defaultCapacity: 0,
-      endpointAccess: eks.EndpointAccess.PUBLIC_AND_PRIVATE,
-      authenticationMode: eks.AuthenticationMode.API_AND_CONFIG_MAP,
-      clusterLogging: [eks.ClusterLoggingTypes.API, eks.ClusterLoggingTypes.AUDIT],
+    // ---- Scoring Service on ECS Fargate ----------------------------------------------------
+    // An SQS worker: no load balancer and no inbound traffic. The task role holds exactly the
+    // permissions it needs (the same ones the EKS service account had).
+    const scoringTask = new ecs.FargateTaskDefinition(this, "ScoringTask", { family: "matchday-scoring", cpu: 256, memoryLimitMiB: 512, runtimePlatform: { cpuArchitecture: ecs.CpuArchitecture.X86_64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX } });
+    this.scoringLogGroup = new logs.LogGroup(this, "ScoringLogs", { logGroupName: "/matchday/scoring", retention: logs.RetentionDays.TWO_WEEKS, removalPolicy: RemovalPolicy.DESTROY });
+    scoringTask.addContainer("scoring", {
+      image: ecs.ContainerImage.fromEcrRepository(props.scoringRepo, props.scoringImageTag),
+      environment: {
+        SERVICE_NAME: "scoring",
+        AWS_REGION: this.region,
+        QUEUE_URL: integration.queue.queueUrl,
+        APPSYNC_URL: props.graphqlUrl,
+        EVENT_BUS_NAME: integration.bus.eventBusName,
+        MATCH_STATE_TABLE: data.matchState.tableName,
+        MATCH_EVENTS_TABLE: data.matchEvents.tableName,
+      },
+      logging: ecs.LogDrivers.awsLogs({ streamPrefix: "scoring", logGroup: this.scoringLogGroup }),
+      // Ready only once DynamoDB is reachable (same probe the Kubernetes readiness check used).
+      healthCheck: { command: ["CMD-SHELL", "wget -qO- http://localhost:8080/ready || exit 1"], interval: Duration.seconds(15), retries: 3, startPeriod: Duration.seconds(20) },
+      // Long poll (20 s) + finishing the batch in hand after SIGTERM.
+      stopTimeout: Duration.seconds(40),
+      readonlyRootFilesystem: true,
     });
-    const nodes = this.cluster.addNodegroupCapacity("Nodes", {
-      instanceTypes: [new ec2.InstanceType(props.eksNodeInstanceType)],
-      capacityType: props.eksSpotNodes ? eks.CapacityType.SPOT : eks.CapacityType.ON_DEMAND,
-      minSize: 2,
-      desiredSize: 2,
-      maxSize: 4,
-      subnets: appSubnets,
+    integration.queue.grantConsumeMessages(scoringTask.taskRole);
+    data.matchState.grantReadWriteData(scoringTask.taskRole);
+    data.matchEvents.grantReadWriteData(scoringTask.taskRole);
+    integration.bus.grantPutEventsTo(scoringTask.taskRole);
+    integration.grantPublish(scoringTask.taskRole);
+    integration.stateMachine.grantTaskResponse(scoringTask.taskRole);
+
+    const scoringSg = new ec2.SecurityGroup(this, "ScoringSg", { vpc, description: "Scoring Service tasks: outbound only" });
+    this.scoringService = new ecs.FargateService(this, "Scoring", {
+      cluster: ecsCluster,
+      serviceName: "scoring",
+      taskDefinition: scoringTask,
+      desiredCount: 2, // one task per AZ; FIFO message groups keep each match in order across tasks
+      vpcSubnets: appSubnets,
+      securityGroups: [scoringSg],
+      capacityProviderStrategies: [
+        { capacityProvider: "FARGATE_SPOT", weight: 2 },
+        { capacityProvider: "FARGATE", weight: 1, base: 1 },
+      ],
+      minHealthyPercent: 50,
+      maxHealthyPercent: 200,
+      circuitBreaker: { rollback: true },
     });
-    // Container Insights and Fluent Bit (CloudWatch Observability add-on), and metrics-server for the HPA.
-    nodes.role.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("CloudWatchAgentServerPolicy"));
-    nodes.role.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AWSXRayDaemonWriteAccess"));
-    new eks.CfnAddon(this, "Observability", { clusterName: this.cluster.clusterName, addonName: "amazon-cloudwatch-observability" }).node.addDependency(nodes);
-    new eks.CfnAddon(this, "MetricsServer", { clusterName: this.cluster.clusterName, addonName: "metrics-server" }).node.addDependency(nodes);
+    // 2–6 tasks on CPU, as the proposal's HPA (2–6 pods at 60%).
+    this.scoringService.autoScaleTaskCount({ minCapacity: 2, maxCapacity: 6 }).scaleOnCpuUtilization("Cpu", { targetUtilizationPercent: 60 });
 
-    const ns = this.cluster.addManifest("Namespace", { apiVersion: "v1", kind: "Namespace", metadata: { name: SCORING_NAMESPACE } });
-    // IAM Roles for Service Accounts: the Scoring pods get exactly these permissions, nothing else.
-    const sa = this.cluster.addServiceAccount("ScoringSa", { name: SCORING_SERVICE_ACCOUNT, namespace: SCORING_NAMESPACE });
-    sa.node.addDependency(ns);
-    this.scoringRole = sa.role;
-    integration.queue.grantConsumeMessages(sa);
-    data.matchState.grantReadWriteData(sa);
-    data.matchEvents.grantReadWriteData(sa);
-    integration.bus.grantPutEventsTo(sa);
-    integration.grantPublish(sa);
-    integration.stateMachine.grantTaskResponse(sa);
-    sa.role.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AWSXRayDaemonWriteAccess"));
-
-    new CfnOutput(this, "EksClusterName", { value: this.cluster.clusterName });
-    new CfnOutput(this, "ScoringRoleArn", { value: sa.role.roleArn });
+    new CfnOutput(this, "EcsClusterName", { value: ecsCluster.clusterName });
+    new CfnOutput(this, "ScoringServiceName", { value: this.scoringService.serviceName });
     new CfnOutput(this, "InternalAlbDns", { value: this.alb.loadBalancerDnsName });
   }
 }

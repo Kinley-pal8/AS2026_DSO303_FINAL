@@ -32,8 +32,9 @@ const compute = new ComputeStack(app, "MatchDay-Compute", {
   userPool: auth.userPool,
   fixturesRepo: registry.fixtures,
   fixturesImageTag: ctx("fixturesImageTag") ?? "latest",
-  eksNodeInstanceType: ctx("eksNodeInstanceType") ?? "t3.medium",
-  eksSpotNodes: ctx("eksSpotNodes") !== false && ctx("eksSpotNodes") !== "false",
+  scoringRepo: registry.scoring,
+  scoringImageTag: ctx("scoringImageTag") ?? "latest",
+  graphqlUrl: integration.api.graphqlUrl,
 });
 
 const api = new ApiStack(app, "MatchDay-Api", {
@@ -66,7 +67,8 @@ new MonitoringStack(app, "MatchDay-Monitoring", {
   functions: integration.functions,
   stateMachine: integration.stateMachine,
   fixturesService: compute.fixturesService,
-  eksClusterName: "matchday",
+  scoringService: compute.scoringService,
+  scoringLogGroupName: "/matchday/scoring",
   opsTopic: integration.opsTopic,
 });
 
@@ -82,17 +84,7 @@ if (ctx("codestarConnectionArn")) {
     fixturesRepo: registry.fixtures,
     scoringRepo: registry.scoring,
     deploymentGroup: compute.deploymentGroup,
-    cluster: compute.cluster,
-    scoringEnv: {
-      SCORING_IMAGE_REPO: registry.scoring.repositoryUri,
-      SCORING_ROLE_ARN: compute.scoringRole.roleArn,
-      QUEUE_URL: integration.queue.queueUrl,
-      APPSYNC_URL: integration.api.graphqlUrl,
-      EVENT_BUS_NAME: integration.bus.eventBusName,
-      MATCH_STATE_TABLE: data.matchState.tableName,
-      MATCH_EVENTS_TABLE: data.matchEvents.tableName,
-      AWS_REGION_NAME: env.region,
-    },
+    scoringService: compute.scoringService,
   });
 }
 

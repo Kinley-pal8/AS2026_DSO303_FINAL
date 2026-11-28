@@ -1,5 +1,5 @@
 // One VPC across 2 Availability Zones: public subnets (NAT gateway only), private app subnets
-// (internal ALB, ECS tasks, EKS nodes, VPC Lambdas) and isolated data subnets (RDS).
+// (internal ALB, ECS tasks, VPC Lambdas) and isolated data subnets (RDS).
 import { Stack, StackProps, RemovalPolicy } from "aws-cdk-lib";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as logs from "aws-cdk-lib/aws-logs";

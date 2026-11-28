@@ -18,7 +18,8 @@ export interface MonitoringStackProps extends StackProps {
   functions: lambda.IFunction[];
   stateMachine: sfn.IStateMachine;
   fixturesService: ecs.FargateService;
-  eksClusterName: string;
+  scoringService: ecs.FargateService;
+  scoringLogGroupName: string;
   opsTopic: sns.ITopic;
 }
 
@@ -47,16 +48,16 @@ export class MonitoringStack extends Stack {
     const apiCount = props.api.metricCount({ period: Duration.minutes(5), statistic: "Sum" });
     const api5xxRate = new cw.MathExpression({ expression: "IF(count > 0, 100 * errors / count, 0)", usingMetrics: { errors: api5xx, count: apiCount }, period: Duration.minutes(5), label: "5XX %" });
     const ecsCpu = props.fixturesService.metricCpuUtilization({ period: Duration.minutes(1) });
-    const podCpu = new cw.Metric({ namespace: "ContainerInsights", metricName: "pod_cpu_utilization", dimensionsMap: { ClusterName: props.eksClusterName, Namespace: "matchday", Service: "scoring" }, period: Duration.minutes(1) });
+    const scoringCpu = props.scoringService.metricCpuUtilization({ period: Duration.minutes(1) });
     const sfnFailed = props.stateMachine.metricFailed({ period: Duration.minutes(5) });
     const processed = new cw.Metric({ namespace: NS, metricName: "CommandsProcessed", dimensionsMap: { Service: "scoring", Outcome: "applied" }, statistic: "Sum", period: Duration.minutes(1) });
 
     alarm("ScoreLatency", latencyP95, 2000, 3, "Score updates take over 2 s to reach screens (NFR1).");
-    alarm("QueueBacklog", queueDepth, 500, 2, "Scoring is not keeping up with the queue: check pods and HPA.");
+    alarm("QueueBacklog", queueDepth, 500, 2, "Scoring is not keeping up with the queue: check the Scoring tasks and their scaling.");
     alarm("DeadLetters", dlqDepth, 0, 1, "A score command failed 3 times and was set aside (NFR3).");
     alarm("Api5xx", api5xxRate, 1, 2, "Over 1% of API requests fail.");
     alarm("FixturesCpu", ecsCpu, 75, 5, "Fixtures Service CPU above 75%.");
-    alarm("ScoringCpu", podCpu, 75, 5, "Scoring pods CPU above 75%.");
+    alarm("ScoringCpu", scoringCpu, 75, 5, "Scoring Service CPU above 75%.");
     alarm("WorkflowFailed", sfnFailed, 0, 1, "A result verification workflow failed.");
     for (const fn of props.functions) {
       alarm(`${fn.node.id}Errors`, fn.metricErrors({ period: Duration.minutes(5) }), 0, 1, `Lambda ${fn.node.id} is failing.`);
@@ -71,12 +72,12 @@ export class MonitoringStack extends Stack {
       new cw.SingleValueWidget({ title: "Dead-letter messages", metrics: [dlqDepth], width: 4 }),
       new cw.SingleValueWidget({ title: "Commands applied / min", metrics: [processed], width: 4 }),
       new cw.GraphWidget({ title: "API requests and 5XX %", left: [apiCount], right: [api5xxRate], width: 8 }),
-      new cw.GraphWidget({ title: "CPU: Fixtures tasks and Scoring pods (%)", left: [ecsCpu, podCpu], width: 8 }),
+      new cw.GraphWidget({ title: "CPU: Fixtures and Scoring tasks (%)", left: [ecsCpu, scoringCpu], width: 8 }),
       new cw.GraphWidget({ title: "Result workflow", left: [props.stateMachine.metricStarted(), props.stateMachine.metricSucceeded(), sfnFailed], width: 8 }),
       new cw.LogQueryWidget({
         title: "Rejected score commands (latest)",
-        logGroupNames: [`/aws/containerinsights/${props.eksClusterName}/application`],
-        queryLines: ["fields @timestamp, log_processed.reason, log_processed.messageId", "filter log_processed.msg = 'command rejected'", "sort @timestamp desc", "limit 20"],
+        logGroupNames: [props.scoringLogGroupName],
+        queryLines: ["fields @timestamp, reason, messageId", "filter msg = 'command rejected'", "sort @timestamp desc", "limit 20"],
         width: 24,
       }),
     );

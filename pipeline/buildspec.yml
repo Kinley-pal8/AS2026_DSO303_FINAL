@@ -38,14 +38,14 @@ phases:
         jq '{family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, requiresCompatibilities, cpu, memory, runtimePlatform}
         | .containerDefinitions |= map(if .name == "fixtures" then .image = "<IMAGE1_NAME>" else . end)' current.json > taskdef.json
       - printf '{"ImageURI":"%s"}' "$FIXTURES_REPO:$TAG" > imageDetail.json
-      - printf '{"image":"%s"}' "$SCORING_REPO:$TAG" > scoringImage.json
+      - printf '[{"name":"scoring","imageUri":"%s"}]' "$SCORING_REPO:$TAG" > scoringImageDefinitions.json
       - cp pipeline/appspec.yaml appspec.yaml
 artifacts:
   files:
     - taskdef.json
     - appspec.yaml
     - imageDetail.json
-    - scoringImage.json
+    - scoringImageDefinitions.json
 cache:
   paths:
     - /root/.npm/**/*

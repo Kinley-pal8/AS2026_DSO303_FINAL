@@ -1,15 +1,14 @@
 // CI/CD: GitHub (CodeStar connection) → CodeBuild (tests, images, ECR scan) → manual approval →
-// CodeDeploy blue/green for the Fixtures Service and a kubectl rolling update for the Scoring Service.
+// CodeDeploy blue/green for the Fixtures Service and an ECS rolling update for the Scoring Service.
 import { Duration, Stack, StackProps } from "aws-cdk-lib";
 import * as codebuild from "aws-cdk-lib/aws-codebuild";
 import * as codedeploy from "aws-cdk-lib/aws-codedeploy";
 import * as codepipeline from "aws-cdk-lib/aws-codepipeline";
 import * as cpactions from "aws-cdk-lib/aws-codepipeline-actions";
 import * as ecr from "aws-cdk-lib/aws-ecr";
-import * as eks from "aws-cdk-lib/aws-eks";
+import * as ecs from "aws-cdk-lib/aws-ecs";
 import * as iam from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
-import { SCORING_NAMESPACE } from "./compute-stack";
 
 export interface PipelineStackProps extends StackProps {
   connectionArn: string;
@@ -19,9 +18,7 @@ export interface PipelineStackProps extends StackProps {
   fixturesRepo: ecr.IRepository;
   scoringRepo: ecr.IRepository;
   deploymentGroup: codedeploy.IEcsDeploymentGroup;
-  cluster: eks.ICluster;
-  /** Values the Scoring manifests need (queue URL, AppSync URL...), substituted at deploy time. */
-  scoringEnv: Record<string, string>;
+  scoringService: ecs.IBaseService;
 }
 
 export class PipelineStack extends Stack {
@@ -49,24 +46,6 @@ export class PipelineStack extends Stack {
     props.fixturesRepo.grantRead(build);
     build.addToRolePolicy(new iam.PolicyStatement({ actions: ["ecr:DescribeImageScanFindings", "ecs:DescribeTaskDefinition"], resources: ["*"] }));
 
-    const deployScoring = new codebuild.PipelineProject(this, "DeployScoring", {
-      projectName: "matchday-deploy-scoring",
-      buildSpec: codebuild.BuildSpec.fromSourceFilename("pipeline/deploy-scoring.yml"),
-      environment: { buildImage: codebuild.LinuxBuildImage.STANDARD_7_0, computeType: codebuild.ComputeType.SMALL },
-      environmentVariables: {
-        CLUSTER_NAME: { value: props.cluster.clusterName },
-        NAMESPACE: { value: SCORING_NAMESPACE },
-        ...Object.fromEntries(Object.entries(props.scoringEnv).map(([k, v]) => [k, { value: v }])),
-      },
-    });
-    deployScoring.addToRolePolicy(new iam.PolicyStatement({ actions: ["eks:DescribeCluster"], resources: [props.cluster.clusterArn] }));
-    // EKS access entry: this project may manage workloads in the matchday namespace only.
-    new eks.AccessEntry(this, "DeployAccess", {
-      cluster: props.cluster,
-      principal: deployScoring.role!.roleArn,
-      accessPolicies: [eks.AccessPolicy.fromAccessPolicyName("AmazonEKSEditPolicy", { accessScopeType: eks.AccessScopeType.NAMESPACE, namespaces: [SCORING_NAMESPACE] })],
-    });
-
     new codepipeline.Pipeline(this, "Pipeline", {
       pipelineName: "matchday",
       pipelineType: codepipeline.PipelineType.V2,
@@ -88,7 +67,7 @@ export class PipelineStack extends Stack {
               appSpecTemplateInput: built,
               containerImageInputs: [{ input: built, taskDefinitionPlaceholder: "IMAGE1_NAME" }],
             }),
-            new cpactions.CodeBuildAction({ actionName: "ScoringRollingUpdate", project: deployScoring, input: source, extraInputs: [built] }),
+            new cpactions.EcsDeployAction({ actionName: "ScoringRollingUpdate", service: props.scoringService, imageFile: built.atPath("scoringImageDefinitions.json") }),
           ],
         },
       ],
