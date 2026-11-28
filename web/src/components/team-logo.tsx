@@ -1,5 +1,6 @@
 import type { Team } from "@/lib/tournament";
 import { TEAM_LOGOS } from "@/data/team-logos";
+import { cstTeamData } from "@/data/team-names";
 
 /**
  * A team's logo on a light circular plate, or its code badge when there is no logo yet.
@@ -15,7 +16,7 @@ export function TeamLogo({
   size?: number;
   className?: string;
 }) {
-  const hash = TEAM_LOGOS[team.short_code];
+  const hash = cstTeamData() ? TEAM_LOGOS[team.short_code] : undefined;
   const plate = `inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-logo-plate ring-1 ring-border ${className}`;
   if (!hash) {
     if (size >= 32) {

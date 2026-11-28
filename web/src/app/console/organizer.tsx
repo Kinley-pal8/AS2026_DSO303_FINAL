@@ -12,8 +12,19 @@ const PRIMARY = `${BUTTON} bg-brand text-white`;
 const FIELD = "h-12 w-full rounded-xl border border-border bg-card px-3 text-base";
 const CARD = "space-y-3 rounded-2xl bg-card p-4 shadow-sm";
 
-type Team = { id: number; name: string; short_code?: string | null };
-type Fixture = { id: number; number: number; home_team_id: number | null; away_team_id: number | null; kickoff_at: string };
+type Team = { id: number; name: string; short_code?: string | null; group_code?: string | null };
+type Fixture = { id: number; number: number; stage: string; group_code: string | null; home_team_id: number | null; away_team_id: number | null; kickoff_at: string };
+
+const GROUPS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const STAGES = [
+  { value: "group", label: "Group stage" },
+  { value: "round_of_16", label: "Round of 16" },
+  { value: "quarter_final", label: "Quarter-final" },
+  { value: "semi_final", label: "Semi-final" },
+  { value: "third_place", label: "3rd place match" },
+  { value: "final", label: "Final" },
+];
+const stageLabel = (m: Fixture) => (m.stage === "group" ? `Group ${m.group_code ?? "A"}` : STAGES.find((s) => s.value === m.stage)?.label ?? m.stage);
 
 export function Organizer({ config, session, onSession, currentTournament }: {
   config: RuntimeConfig;
@@ -34,6 +45,8 @@ export function Organizer({ config, session, onSession, currentTournament }: {
   const [fixtures, setFixtures] = useState<Fixture[]>([]);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Which stage the match form is set to: group matches also need a group.
+  const [stage, setStage] = useState("group");
 
   const load = useCallback(async (id: string) => {
     if (!/^\d+$/.test(id)) return;
@@ -171,17 +184,31 @@ export function Organizer({ config, session, onSession, currentTournament }: {
           const f = new FormData(form);
           run(async () => {
             const name = String(f.get("name"));
-            await post(`tournaments/${tid}/teams`, { sport: "football", name, code: String(f.get("code")), group: "A" });
+            await post(`tournaments/${tid}/teams`, { sport: "football", name, code: String(f.get("code")), group: String(f.get("group") ?? "A") });
             form.reset();
             await load(tid);
-            return `Added ${name}.`;
+            return `Added ${name} to group ${String(f.get("group") ?? "A")}.`;
           });
         }}
       >
         <p className="font-semibold">2. Teams ({teams.length})</p>
-        {teams.length > 0 && <p className="text-sm text-muted">{teams.map((t) => t.name).join(", ")}</p>}
+        {teams.length > 0 && (
+          <ul className="space-y-0.5 text-sm text-muted">
+            {GROUPS.filter((g) => teams.some((t) => (t.group_code ?? "A") === g)).map((g) => (
+              <li key={g}>
+                <span className="font-semibold text-text">Group {g}:</span>{" "}
+                {teams.filter((t) => (t.group_code ?? "A") === g).map((t) => t.name).join(", ")}
+              </li>
+            ))}
+          </ul>
+        )}
         <input className={FIELD} name="name" placeholder="Team name" required maxLength={120} />
-        <input className={FIELD} name="code" placeholder="Short code, 2–4 letters" required minLength={2} maxLength={4} pattern="[A-Za-z]{2,4}" />
+        <div className="grid grid-cols-2 gap-2">
+          <input className={FIELD} name="code" placeholder="Short code, 2–4 letters" required minLength={2} maxLength={4} pattern="[A-Za-z]{2,4}" />
+          <select className={FIELD} name="group" defaultValue="A" aria-label="Group">
+            {GROUPS.map((g) => <option key={g} value={g}>Group {g}</option>)}
+          </select>
+        </div>
         <button className={`${PRIMARY} w-full`} disabled={busy}>Add team</button>
       </form>
 
@@ -194,12 +221,14 @@ export function Organizer({ config, session, onSession, currentTournament }: {
             const home = Number(f.get("home"));
             const away = Number(f.get("away"));
             if (home === away) throw new Error("Pick two different teams");
+            const group = stage === "group" ? String(f.get("group") ?? "A") : null;
             await post(`tournaments/${tid}/fixtures`, {
-              sport: "football", stage: "group", group: "A", homeTeamId: home, awayTeamId: away,
+              sport: "football", stage, ...(group ? { group } : {}), homeTeamId: home, awayTeamId: away,
               kickoffAt: new Date(String(f.get("kickoff"))).toISOString(),
             });
             await load(tid);
-            return `Scheduled ${teamName(home)} v ${teamName(away)}.`;
+            const where = group ? `group ${group}` : STAGES.find((s) => s.value === stage)?.label.toLowerCase();
+            return `Scheduled ${teamName(home)} v ${teamName(away)} (${where}).`;
           });
         }}
       >
@@ -207,18 +236,30 @@ export function Organizer({ config, session, onSession, currentTournament }: {
         {fixtures.length > 0 && (
           <ul className="space-y-1 text-sm text-muted">
             {fixtures.map((m) => (
-              <li key={m.id}>#{m.number} {teamName(m.home_team_id)} v {teamName(m.away_team_id)}</li>
+              <li key={m.id}>#{m.number} · {stageLabel(m)} · {teamName(m.home_team_id)} v {teamName(m.away_team_id)}</li>
             ))}
           </ul>
         )}
         <div className="grid grid-cols-2 gap-2">
+          <select className={FIELD} name="stage" value={stage} onChange={(e) => setStage(e.target.value)} aria-label="Stage">
+            {STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </select>
+          {stage === "group" ? (
+            <select className={FIELD} name="group" defaultValue="A" aria-label="Group">
+              {GROUPS.map((g) => <option key={g} value={g}>Group {g}</option>)}
+            </select>
+          ) : (
+            <p className="self-center text-xs text-muted">Pick the two teams once you know who goes through.</p>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
           <select className={FIELD} name="home" required defaultValue="">
             <option value="" disabled>Home team</option>
-            {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            {teams.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.group_code ?? "A"})</option>)}
           </select>
           <select className={FIELD} name="away" required defaultValue="">
             <option value="" disabled>Away team</option>
-            {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            {teams.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.group_code ?? "A"})</option>)}
           </select>
         </div>
         <input className={FIELD} type="datetime-local" name="kickoff" required />

@@ -15,7 +15,8 @@ import {
 import type { Snapshot } from "../tournament";
 import { allPages, subscribeToTournament, type AppSyncConfig } from "./appsync";
 import { isAwsMode, runtimeConfig, tournamentId, type RuntimeConfig } from "./config";
-import { applyLiveChange, type LiveChange, type LiveMatchState, type LiveScoreEvent } from "./merge";
+import { setCstTeamData } from "@/data/team-names";
+import { applyLiveChange, withSlotLabels, type LiveChange, type LiveMatchState, type LiveScoreEvent } from "./merge";
 
 export type LiveStatus = "connecting" | "live" | "reconnecting";
 
@@ -59,6 +60,8 @@ async function awsSource(c: RuntimeConfig & { apiUrl: string; graphqlUrl: string
   const appsync: AppSyncConfig = { graphqlUrl: c.graphqlUrl, apiKey: c.graphqlApiKey };
   const info = await fetch(`${api}tournaments/${tid}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
+  // CST team names and logos only for the CST tournament (they are keyed by short code).
+  setCstTeamData(/^CST Silver Jubilee/i.test(info?.tournament?.name ?? ""));
   return {
     mode: "aws",
     tournament: { id: tid, name: info?.tournament?.name ?? "MatchDay Live" },
@@ -70,7 +73,8 @@ async function awsSource(c: RuntimeConfig & { apiUrl: string; graphqlUrl: string
         allPages<LiveMatchState>(appsync, "liveState", LIVE_STATE, { tournamentId: tid }),
         allPages<LiveScoreEvent>(appsync, "matchEvents", EVENTS, { tournamentId: tid }),
       ]);
-      let data = snapshot;
+      // Organizer-made knockout matches get bracket labels so the knockouts page can place them.
+      let data = withSlotLabels(snapshot);
       for (const row of states) data = applyLiveChange(data, { tournamentId: tid, table: "match_state", op: "upsert", row });
       for (const row of events) data = applyLiveChange(data, { tournamentId: tid, table: "match_event", op: "upsert", row });
       return data;

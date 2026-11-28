@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyLiveChange, matchPatch, type LiveMatchState } from "../src/lib/live/merge";
+import { applyLiveChange, matchPatch, withSlotLabels, type LiveMatchState } from "../src/lib/live/merge";
 import { computeStandings, type Match, type Snapshot } from "../src/lib/tournament";
 
 const state = (o: Partial<LiveMatchState>): LiveMatchState => ({
@@ -56,4 +56,26 @@ test("goal events attach to the right team; duplicates are ignored", () => {
   data = applyLiveChange(data, { tournamentId: "1", table: "match_event", op: "upsert", row: ev });
   assert.equal(data.events.length, 1);
   assert.equal(data.events[0].team_id, 2);
+});
+
+test("organizer-made knockout matches get bracket labels in kickoff order; existing labels stay", () => {
+  const data = withSlotLabels(
+    snapshot([
+      match({ id: 10, stage: "group" }),
+      match({ id: 12, stage: "semi_final", kickoff_at: "2026-12-05T12:00:00Z" }),
+      match({ id: 11, stage: "semi_final", kickoff_at: "2026-12-05T10:00:00Z" }),
+      match({ id: 13, stage: "final", kickoff_at: "2026-12-06T10:00:00Z" }),
+      match({ id: 14, stage: "semi_final", kickoff_at: "2026-12-05T14:00:00Z" }), // a third semi: no place left
+      match({ id: 20, stage: "quarter_final", slot_label: "QF2" }),
+      match({ id: 21, stage: "quarter_final", kickoff_at: "2026-12-04T10:00:00Z" }),
+    ]),
+  );
+  const label = (id: number) => data.matches.find((m) => m.id === id)?.slot_label;
+  assert.equal(label(10), null);
+  assert.equal(label(11), "SF1");
+  assert.equal(label(12), "SF2");
+  assert.equal(label(13), "FINAL");
+  assert.equal(label(14), null);
+  assert.equal(label(20), "QF2");
+  assert.equal(label(21), "QF1");
 });

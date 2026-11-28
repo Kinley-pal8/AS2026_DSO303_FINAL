@@ -117,3 +117,33 @@ export function applyLiveChange(data: Snapshot, change: LiveChange): Snapshot {
   // Standings are computed on screen from confirmed results; brackets arrive as match_state changes.
   return data;
 }
+
+/** Bracket labels per knockout stage, as the knockouts page lays them out. */
+const STAGE_SLOTS: Record<string, string[]> = {
+  round_of_16: ["R16-M1", "R16-M2", "R16-M3", "R16-M4", "R16-M5", "R16-M6", "R16-M7", "R16-M8"],
+  quarter_final: ["QF1", "QF2", "QF3", "QF4"],
+  semi_final: ["SF1", "SF2"],
+  third_place: ["3RD"],
+  final: ["FINAL"],
+};
+
+/**
+ * Knockout matches an organizer adds in the console have no bracket label (imported tournaments
+ * do). Give each the next free label of its stage, in kickoff order, so the knockouts page can
+ * place it: the first semi-final becomes SF1, the next SF2. Existing labels are kept.
+ */
+export function withSlotLabels(data: Snapshot): Snapshot {
+  const used = new Set(data.matches.map((m) => m.slot_label).filter((l): l is string => !!l));
+  const unlabelled = data.matches
+    .filter((m) => !m.slot_label && STAGE_SLOTS[m.stage])
+    .sort((a, b) => a.kickoff_at.localeCompare(b.kickoff_at) || a.id - b.id);
+  if (!unlabelled.length) return data;
+  const label = new Map<number, string>();
+  for (const m of unlabelled) {
+    const free = STAGE_SLOTS[m.stage].find((s) => !used.has(s));
+    if (!free) continue; // more matches than the bracket has places: left off the bracket
+    used.add(free);
+    label.set(m.id, free);
+  }
+  return { ...data, matches: data.matches.map((m) => (label.has(m.id) ? { ...m, slot_label: label.get(m.id)! } : m)) };
+}

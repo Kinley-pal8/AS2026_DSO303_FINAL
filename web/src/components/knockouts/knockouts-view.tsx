@@ -14,9 +14,13 @@ import { SponsorsFooter } from "../sponsors";
 export function KnockoutsView() {
   const { matches, teamsById } = useTournament();
   const [selected, setSelected] = useState<KnockoutRound["key"] | null>(null);
-  const roundKey = selected ?? currentRound(matches);
-  const round = KNOCKOUT_ROUNDS.find((r) => r.key === roundKey)!;
   const bySlot = new Map(matches.filter((m) => m.slot_label).map((m) => [m.slot_label!, m]));
+  // Only the rounds this tournament has (CST has all four).
+  const usedRounds = KNOCKOUT_ROUNDS.filter((r) => r.slots.some((s) => bySlot.has(s)));
+  const rounds = usedRounds.length ? usedRounds : KNOCKOUT_ROUNDS;
+  const wanted = selected ?? currentRound(matches);
+  const roundKey = rounds.some((r) => r.key === wanted) ? wanted : rounds[0].key;
+  const round = rounds.find((r) => r.key === roundKey)!;
   const roundMatches = round.slots.map((s) => bySlot.get(s)).filter((m): m is Match => !!m);
 
   const final = bySlot.get("FINAL");
@@ -32,8 +36,8 @@ export function KnockoutsView() {
       </header>
 
       <div className="sticky top-0 z-20 -mx-4 mt-3 border-b border-border/70 bg-bg/95 px-4 py-2.5 backdrop-blur">
-        <div role="tablist" aria-label="Round" className="grid grid-cols-4 gap-1 rounded-xl bg-card p-1 ring-1 ring-border">
-          {KNOCKOUT_ROUNDS.map((r) => (
+        <div role="tablist" aria-label="Round" className="grid gap-1 rounded-xl bg-card p-1 ring-1 ring-border" style={{ gridTemplateColumns: `repeat(${rounds.length}, minmax(0, 1fr))` }}>
+          {rounds.map((r) => (
             <button
               key={r.key}
               role="tab"

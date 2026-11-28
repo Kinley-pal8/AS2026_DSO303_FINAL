@@ -7,6 +7,18 @@
  * the LED pill, small chips). `sub`: an optional second line, smaller and muted, where there's room.
  * The two BBPLs are told apart by their short names alone.
  */
+/**
+ * The CST team names and logos are keyed by short code, so they must only apply to the CST
+ * tournament: another tournament's "BEA" is not CST's. Set once per page load by the data source.
+ */
+let cstTeams = true;
+export function setCstTeamData(on: boolean) {
+  cstTeams = on;
+}
+export function cstTeamData(): boolean {
+  return cstTeams;
+}
+
 export const TEAM_NAMES: Record<string, { short: string; sub?: string }> = {
   DBR: { short: "BBPL Brewery", sub: "Bhutan Brewary Private Limited" },
   PTX: { short: "Pling Taxi" },
@@ -49,13 +61,13 @@ type Named = { short_code: string; name: string; display?: { short: string; full
 /** The team's short display name ("BBPL Brewery"); the official name if it isn't in the list; `fallback` with no team. */
 export function teamShort(team: Named | null | undefined, fallback = ""): string {
   if (!team) return fallback;
-  return team.display?.short ?? TEAM_NAMES[team.short_code]?.short ?? team.name;
+  return team.display?.short ?? (cstTeams ? TEAM_NAMES[team.short_code]?.short : undefined) ?? team.name;
 }
 
 /** The optional second line ("Bhutan Brewary Private Limited"), or null. */
 export function teamSub(team: Named): string | null {
   if (team.display) return team.display.full;
-  return TEAM_NAMES[team.short_code]?.sub ?? null;
+  return (cstTeams ? TEAM_NAMES[team.short_code]?.sub : undefined) ?? null;
 }
 
 /** Everything a search should match: short name, second line, official name and code. */

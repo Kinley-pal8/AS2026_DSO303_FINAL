@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GROUP_CODES, type GroupCode } from "@/lib/tournament";
 import { GROUP_BG } from "../group-tag";
 import { useTournament } from "../tournament-provider";
 import { GroupCard } from "./group-card";
+import { useIsCst } from "../use-tournament-title";
 import { SponsorsFooter } from "../sponsors";
 
 function FormKey({ result, label }: { result: "W" | "D" | "L"; label: string }) {
@@ -23,12 +24,18 @@ function FormKey({ result, label }: { result: "W" | "D" | "L"; label: string }) 
 }
 
 export function GroupsView() {
-  const { standings } = useTournament();
-  const [active, setActive] = useState<GroupCode>("A");
+  const { standings, teams } = useTournament();
+  const cst = useIsCst();
+  // Only the groups this tournament uses (CST has all eight).
+  const codes = useMemo(() => {
+    const used = GROUP_CODES.filter((g) => teams.some((t) => t.group_code === g));
+    return used.length ? used : [...GROUP_CODES];
+  }, [teams]);
+  const [active, setActive] = useState<GroupCode>(codes[0]);
 
   // Highlight the chip for the group currently at the top of the screen.
   useEffect(() => {
-    const sections = GROUP_CODES.map((g) => document.getElementById(`group-${g.toLowerCase()}`)).filter(
+    const sections = codes.map((g) => document.getElementById(`group-${g.toLowerCase()}`)).filter(
       (el): el is HTMLElement => !!el,
     );
     const observer = new IntersectionObserver(
@@ -40,21 +47,21 @@ export function GroupsView() {
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [codes]);
 
   return (
     <div>
       <header className="px-1">
         <h1 className="font-display text-[28px] leading-tight font-bold">Groups</h1>
-        <p className="text-sm text-muted">Top two in each group reach the Round of 16.</p>
+        <p className="text-sm text-muted">{cst ? "Top two in each group reach the Round of 16." : "Each group's table. Only results an official has approved count."}</p>
       </header>
 
       <nav
         aria-label="Jump to group"
         className="sticky top-0 z-20 -mx-4 mt-3 border-b border-border/70 bg-bg/95 px-4 py-2.5 backdrop-blur"
       >
-        <ul className="grid grid-cols-8 gap-1.5">
-          {GROUP_CODES.map((g) => (
+        <ul className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${codes.length}, minmax(0, 1fr))` }}>
+          {codes.map((g) => (
             <li key={g}>
               <a
                 href={`#group-${g.toLowerCase()}`}
@@ -73,7 +80,7 @@ export function GroupsView() {
       </nav>
 
       <div className="mt-4 space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
-        {GROUP_CODES.map((g) => (
+        {codes.map((g) => (
           <GroupCard key={g} standings={standings[g]} />
         ))}
       </div>
