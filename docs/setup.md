@@ -92,6 +92,28 @@ state and the Notifier schedules reminders.
 curl -X POST "$API_URL/tournaments/1/members" -H "Authorization: $ID_TOKEN" -H "content-type: application/json" -d '{"email":"scorer@example.com","role":"scorekeeper"}'
 ```
 
+## 5b. Demo script
+
+`scripts/demo.sh` drives the deployed stack for the presentation (it always uses the `matchday` AWS
+profile). It reads two staff accounts from `~/matchday-demo-accounts.txt` (`email password` per line:
+organizer/scorekeeper first, official second; never commit that file). Run it with no arguments for
+the full list.
+
+```bash
+scripts/demo.sh import                 # FR1: fresh copy of the CST tournament, official invited
+scripts/demo.sh create-cup "Demo Cup"  # FR1 + FR11: 4 teams, 6 matches, official invited
+scripts/demo.sh forbidden <tid>        # FR11: the official gets 403 for scoring and inviting
+scripts/demo.sh prepare-group <tid> H  # FR7 setup: every group H match but the last is confirmed
+scripts/demo.sh play <tid> <mid> 2 0   # FR2: a whole match, then it waits for the official
+scripts/demo.sh approve <tid> <mid>    # FR4 (dispute for FR5)
+scripts/demo.sh follow <tid> <teamId> <email>   # FR8: confirm the email AWS sends first
+```
+
+Open the site with `?t=<tid>` (for example `/?t=5` or `/console/?t=5`) to show that tournament; the
+choice holds while you click between tabs, but a reload without `?t=` shows tournament 1.
+API Gateway caches permissions for 5 minutes per sign-in: after an invite, the invited person signs
+in again (the script does this for its own accounts).
+
 ## 6. After every work session
 
 ```bash
