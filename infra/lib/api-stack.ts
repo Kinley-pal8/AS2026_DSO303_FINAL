@@ -255,7 +255,9 @@ export class ApiStack extends Stack {
       rules: [
         {
           name: "AWSManagedCommon", priority: 0, overrideAction: { none: {} },
-          statement: { managedRuleGroupStatement: { vendorName: "AWS", name: "AWSManagedRulesCommonRuleSet" } },
+          // The 8 KB body limit would block tournament imports (the CST seed is 25 KB): count it instead.
+          // Scoring bodies are still checked by API Gateway request models.
+          statement: { managedRuleGroupStatement: { vendorName: "AWS", name: "AWSManagedRulesCommonRuleSet", ruleActionOverrides: [{ name: "SizeRestrictions_BODY", actionToUse: { count: {} } }] } },
           visibilityConfig: { cloudWatchMetricsEnabled: true, metricName: "common", sampledRequestsEnabled: true },
         },
         {
