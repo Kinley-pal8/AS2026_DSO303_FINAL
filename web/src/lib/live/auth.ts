@@ -8,6 +8,8 @@ export interface Session {
   idToken: string;
   email: string;
   expiresAt: number;
+  /** Lets the app get a new id token without the password (see refreshSession). */
+  refreshToken?: string;
 }
 
 async function cognito<T>(c: RuntimeConfig, action: string, body: Record<string, unknown>): Promise<T> {
@@ -23,14 +25,32 @@ async function cognito<T>(c: RuntimeConfig, action: string, body: Record<string,
 }
 
 export async function signIn(c: RuntimeConfig, email: string, password: string): Promise<Session> {
-  const out = await cognito<{ AuthenticationResult?: { IdToken: string; ExpiresIn: number }; ChallengeName?: string }>(c, "InitiateAuth", {
+  const out = await cognito<{ AuthenticationResult?: { IdToken: string; ExpiresIn: number; RefreshToken?: string }; ChallengeName?: string }>(c, "InitiateAuth", {
     AuthFlow: "USER_PASSWORD_AUTH",
     AuthParameters: { USERNAME: email, PASSWORD: password },
   });
   if (!out.AuthenticationResult) throw new Error(out.ChallengeName ? `Finish setting up your account first (${out.ChallengeName})` : "Sign-in failed");
-  const session = { idToken: out.AuthenticationResult.IdToken, email, expiresAt: Date.now() + out.AuthenticationResult.ExpiresIn * 1000 };
+  const r = out.AuthenticationResult;
+  const session: Session = { idToken: r.IdToken, email, expiresAt: Date.now() + r.ExpiresIn * 1000, refreshToken: r.RefreshToken };
   sessionStorage.setItem(KEY, JSON.stringify(session));
   return session;
+}
+
+/**
+ * A new id token for the same user, without the password. API Gateway caches each permission
+ * decision for 5 minutes per token, so after the user's memberships change (they create a
+ * tournament) a new token makes the change count at once.
+ */
+export async function refreshSession(c: RuntimeConfig, s: Session): Promise<Session> {
+  if (!s.refreshToken) return s;
+  const out = await cognito<{ AuthenticationResult?: { IdToken: string; ExpiresIn: number } }>(c, "InitiateAuth", {
+    AuthFlow: "REFRESH_TOKEN_AUTH",
+    AuthParameters: { REFRESH_TOKEN: s.refreshToken },
+  });
+  if (!out.AuthenticationResult) return s;
+  const next: Session = { ...s, idToken: out.AuthenticationResult.IdToken, expiresAt: Date.now() + out.AuthenticationResult.ExpiresIn * 1000 };
+  sessionStorage.setItem(KEY, JSON.stringify(next));
+  return next;
 }
 
 export async function signUp(c: RuntimeConfig, email: string, password: string): Promise<void> {

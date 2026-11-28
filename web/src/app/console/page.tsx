@@ -12,6 +12,7 @@ import { clockMinute, isFinished, isLive, stageName, type Match } from "@/lib/to
 import { confirmSignUp, currentSession, signIn, signOut, signUp, type Session } from "@/lib/live/auth";
 import { runtimeConfig, type RuntimeConfig } from "@/lib/live/config";
 import { resetLocalData, type StaffCommand } from "@/lib/live/source";
+import { Organizer } from "./organizer";
 
 const BUTTON = "h-12 rounded-xl px-4 font-semibold transition active:scale-[0.98] disabled:opacity-40";
 const PRIMARY = `${BUTTON} bg-brand text-white`;
@@ -62,6 +63,9 @@ export default function ConsolePage() {
           <SignIn config={config} onSignedIn={setSession} />
         )}
         {(local || session) && <MatchConsole token={session?.idToken} />}
+        {!local && session && (
+          <Organizer config={config} session={session} onSession={setSession} currentTournament={String(t.source.tournament.id)} />
+        )}
       </main>
     </>
   );

@@ -1,0 +1,229 @@
+"use client";
+
+// Organizer tools (FR1, FR11): create a football tournament, add its teams and matches, and invite
+// scorekeepers and officials. Every form calls the Fixtures Service through API Gateway; new
+// matches reach the Scoring Service as MatchScheduled events, like an import.
+import { useCallback, useEffect, useState } from "react";
+import { refreshSession, type Session } from "@/lib/live/auth";
+import type { RuntimeConfig } from "@/lib/live/config";
+
+const BUTTON = "h-12 rounded-xl px-4 font-semibold transition active:scale-[0.98] disabled:opacity-40";
+const PRIMARY = `${BUTTON} bg-brand text-white`;
+const FIELD = "h-12 w-full rounded-xl border border-border bg-card px-3 text-base";
+const CARD = "space-y-3 rounded-2xl bg-card p-4 shadow-sm";
+
+type Team = { id: number; name: string; short_code?: string | null };
+type Fixture = { id: number; number: number; home_team_id: number | null; away_team_id: number | null; kickoff_at: string };
+
+export function Organizer({ config, session, onSession, currentTournament }: {
+  config: RuntimeConfig;
+  session: Session;
+  onSession: (s: Session) => void;
+  currentTournament: string;
+}) {
+  const api = (config.apiUrl ?? "").replace(/\/?$/, "/");
+  const [open, setOpen] = useState(false);
+  const [tid, setTid] = useState(currentTournament);
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [fixtures, setFixtures] = useState<Fixture[]>([]);
+  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async (id: string) => {
+    if (!/^\d+$/.test(id)) return;
+    const [snap, fx] = await Promise.all([
+      fetch(`${api}tournaments/${id}/snapshot`).then((r) => (r.ok ? r.json() : null)),
+      fetch(`${api}tournaments/${id}/fixtures`).then((r) => (r.ok ? r.json() : null)),
+    ]).catch(() => [null, null]);
+    setTeams((snap?.snapshot?.teams as Team[] | undefined) ?? []);
+    setFixtures((fx?.fixtures as Fixture[] | undefined) ?? []);
+  }, [api]);
+
+  useEffect(() => {
+    // Loads the chosen tournament's teams and matches from the API.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (open) load(tid);
+  }, [open, tid, load]);
+
+  /** POST as the signed-in organizer; returns the JSON body or throws a readable error. */
+  const post = async (path: string, body: unknown, s: Session = session) => {
+    const res = await fetch(`${api}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: s.idToken },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 401 || res.status === 403) throw new Error("Only this tournament's organizer can do that");
+    if (!res.ok) throw new Error((json as { error?: string }).error ?? `The server refused it (${res.status})`);
+    return json as Record<string, unknown>;
+  };
+
+  const run = async (work: () => Promise<string>) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      setMessage({ text: await work() });
+    } catch (err) {
+      setMessage({ text: (err as Error).message, error: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const teamName = (id: number | null) => teams.find((t) => t.id === id)?.name ?? "To be decided";
+
+  if (!open) {
+    return (
+      <button className={`${CARD} w-full text-left`} onClick={() => setOpen(true)}>
+        <span className="block font-display text-lg font-semibold">Run a tournament</span>
+        <span className="block text-sm text-muted">Organizers: create a tournament, add teams and matches, invite staff.</span>
+      </button>
+    );
+  }
+
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-xl font-semibold">Run a tournament</h2>
+        <button className="text-sm font-semibold text-brand-text" onClick={() => setOpen(false)}>Close</button>
+      </div>
+
+      <form
+        className={CARD}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const f = new FormData(form);
+          run(async () => {
+            const out = await post("tournaments", {
+              name: String(f.get("name")),
+              startDate: String(f.get("start")),
+              endDate: String(f.get("end")),
+              format: "league",
+              sports: [{ sport: "football" }],
+            });
+            // The new organizer role counts at once with a fresh token (permissions are cached per token).
+            onSession(await refreshSession(config, session));
+            setTid(String(out.id));
+            form.reset();
+            return `Created tournament ${out.id}. Now add its teams.`;
+          });
+        }}
+      >
+        <p className="font-semibold">1. Create a football tournament</p>
+        <input className={FIELD} name="name" placeholder="Name, for example Inter-college Cup" required maxLength={120} />
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-sm text-muted">Starts<input className={FIELD} type="date" name="start" required /></label>
+          <label className="text-sm text-muted">Ends<input className={FIELD} type="date" name="end" required /></label>
+        </div>
+        <button className={`${PRIMARY} w-full`} disabled={busy}>Create tournament</button>
+      </form>
+
+      <div className={CARD}>
+        <label className="block text-sm text-muted">
+          Working on tournament
+          <input className={FIELD} inputMode="numeric" value={tid} onChange={(e) => setTid(e.target.value.replace(/\D/g, ""))} />
+        </label>
+        <p className="text-sm">
+          <a className="font-semibold text-brand-text underline" href={`/?t=${tid}`}>Public view</a>
+          {" · "}
+          <a className="font-semibold text-brand-text underline" href={`/console/?t=${tid}`}>Score its matches</a>
+        </p>
+      </div>
+
+      <form
+        className={CARD}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const f = new FormData(form);
+          run(async () => {
+            const name = String(f.get("name"));
+            await post(`tournaments/${tid}/teams`, { sport: "football", name, code: String(f.get("code")), group: "A" });
+            form.reset();
+            await load(tid);
+            return `Added ${name}.`;
+          });
+        }}
+      >
+        <p className="font-semibold">2. Teams ({teams.length})</p>
+        {teams.length > 0 && <p className="text-sm text-muted">{teams.map((t) => t.name).join(", ")}</p>}
+        <input className={FIELD} name="name" placeholder="Team name" required maxLength={120} />
+        <input className={FIELD} name="code" placeholder="Short code, 2–4 letters" required minLength={2} maxLength={4} pattern="[A-Za-z]{2,4}" />
+        <button className={`${PRIMARY} w-full`} disabled={busy}>Add team</button>
+      </form>
+
+      <form
+        className={CARD}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          run(async () => {
+            const home = Number(f.get("home"));
+            const away = Number(f.get("away"));
+            if (home === away) throw new Error("Pick two different teams");
+            await post(`tournaments/${tid}/fixtures`, {
+              sport: "football", stage: "group", group: "A", homeTeamId: home, awayTeamId: away,
+              kickoffAt: new Date(String(f.get("kickoff"))).toISOString(),
+            });
+            await load(tid);
+            return `Scheduled ${teamName(home)} v ${teamName(away)}.`;
+          });
+        }}
+      >
+        <p className="font-semibold">3. Matches ({fixtures.length})</p>
+        {fixtures.length > 0 && (
+          <ul className="space-y-1 text-sm text-muted">
+            {fixtures.map((m) => (
+              <li key={m.id}>#{m.number} {teamName(m.home_team_id)} v {teamName(m.away_team_id)}</li>
+            ))}
+          </ul>
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          <select className={FIELD} name="home" required defaultValue="">
+            <option value="" disabled>Home team</option>
+            {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+          <select className={FIELD} name="away" required defaultValue="">
+            <option value="" disabled>Away team</option>
+            {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        </div>
+        <input className={FIELD} type="datetime-local" name="kickoff" required />
+        <button className={`${PRIMARY} w-full`} disabled={busy || teams.length < 2}>Add match</button>
+      </form>
+
+      <form
+        className={CARD}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const f = new FormData(form);
+          run(async () => {
+            const email = String(f.get("email"));
+            const role = String(f.get("role"));
+            await post(`tournaments/${tid}/members`, { email, role });
+            form.reset();
+            return `Invited ${email} as ${role}. They should sign out and in again before scoring.`;
+          });
+        }}
+      >
+        <p className="font-semibold">4. Invite staff</p>
+        <p className="text-sm text-muted">They create an account on this page first. Their access covers this tournament only.</p>
+        <input className={FIELD} type="email" name="email" placeholder="Their email" required />
+        <select className={FIELD} name="role" defaultValue="scorekeeper">
+          <option value="scorekeeper">Scorekeeper</option>
+          <option value="official">Official</option>
+          <option value="organizer">Organizer</option>
+        </select>
+        <button className={`${PRIMARY} w-full`} disabled={busy}>Invite</button>
+      </form>
+
+      {message && (
+        <p role="status" className={`rounded-xl p-3 text-sm ${message.error ? "bg-card text-card-red" : "bg-card text-muted"}`}>
+          {message.text}
+        </p>
+      )}
+    </section>
+  );
+}

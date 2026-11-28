@@ -23,11 +23,25 @@ export function isAwsMode(c: RuntimeConfig): c is Required<Pick<RuntimeConfig, "
   return !!(c.apiUrl && c.graphqlUrl && c.graphqlApiKey);
 }
 
-/** Which tournament to show: ?t=<id> in the address, then config, then the first one. */
+const TOURNAMENT_KEY = "matchday-tournament";
+
+/**
+ * Which tournament to show: ?t=<id> in the address (remembered for this tab, so links and reloads
+ * keep it), then config, then the first one.
+ */
 export function tournamentId(c: RuntimeConfig): string {
   if (typeof window !== "undefined") {
     const fromUrl = new URLSearchParams(window.location.search).get("t");
-    if (fromUrl && /^\d+$/.test(fromUrl)) return fromUrl;
+    try {
+      if (fromUrl && /^\d+$/.test(fromUrl)) {
+        sessionStorage.setItem(TOURNAMENT_KEY, fromUrl);
+        return fromUrl;
+      }
+      const remembered = sessionStorage.getItem(TOURNAMENT_KEY);
+      if (remembered && /^\d+$/.test(remembered)) return remembered;
+    } catch {
+      if (fromUrl && /^\d+$/.test(fromUrl)) return fromUrl;
+    }
   }
   return c.tournamentId ?? "1";
 }
