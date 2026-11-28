@@ -10,3 +10,7 @@ out/
 .DS_Store
 coverage/
 web/public/seed/
+
+# AWS access key downloads and other credentials
+*accessKeys*.csv
+*credentials*.csv
