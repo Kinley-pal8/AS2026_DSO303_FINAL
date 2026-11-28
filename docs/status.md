@@ -20,7 +20,8 @@ Nothing has been deployed yet. Expect to fix things on the first deploy, especia
 - REST API → ALB through VPC link v2 (set through CloudFormation overrides; CDK has no L2 for it yet).
 - The VTL templates that send scoring commands to SQS.
 - Docker images (Dockerfiles written, not built here).
-- The EKS add-ons (CloudWatch Observability, metrics-server) and the IRSA role.
+- The Scoring Service as an ECS Fargate service (moved from EKS on 28 Nov: cheaper and fewer moving
+  parts for the demo; the EKS manifests stay in `k8s/scoring`).
 
 ## Left to do, by week
 
@@ -33,5 +34,5 @@ Lambda tracing are in place); organizer screens for creating a tournament and in
 **Week 3:** basketball screens (rules and scoring already support it; the CST screens are
 football-shaped: halves, cards); follow-a-team form on the match sheet; k6 load test script.
 
-**Week 4:** pod-deletion resilience demo, dashboard tuning, report diagrams, Pricing Calculator
+**Week 4:** task-stop resilience demo, dashboard tuning, report diagrams, Pricing Calculator
 estimate, `useLabRole` if the account needs it.

@@ -15,10 +15,10 @@ p95 from tap to AppSync push is over 2 s for 3 minutes.
 
 More than 500 messages waiting.
 
-1. `kubectl -n matchday get hpa scoring`: is it at 6 pods already?
-2. `kubectl -n matchday get pods`: any `CrashLoopBackOff` or not `Ready`? `kubectl -n matchday logs deploy/scoring --tail=100`.
-3. Not ready usually means DynamoDB is unreachable: check the pod's IAM role (IRSA) and the DynamoDB gateway endpoint.
-4. Raise `maxReplicas` in `k8s/scoring/hpa.yaml` if every pod is healthy and busy.
+1. `aws ecs describe-services --cluster matchday --services scoring`: is it at 6 tasks already (the scaling maximum)?
+2. Are tasks stopping or unhealthy? ECS console → `scoring` → Tasks and Events, and `aws logs tail /matchday/scoring --since 10m`.
+3. Unhealthy usually means DynamoDB is unreachable: check the task role and the DynamoDB gateway endpoint.
+4. Raise `maxCapacity` for the Scoring Service in `infra/lib/compute-stack.ts` if every task is healthy and busy.
 
 ## deadletters
 
@@ -38,7 +38,7 @@ Over 1% of API requests fail.
 
 ## fixturescpu / scoringcpu
 
-CPU over 75% for 5 minutes. ECS and the HPA scale on their own; this alarm says they are at their
+CPU over 75% for 5 minutes. ECS scales both services on its own; this alarm says they are at their
 limit. Check for a loop in the logs before raising the maximums.
 
 ## workflowfailed

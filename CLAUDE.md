@@ -53,10 +53,10 @@ Typecheck a workspace: `cd <workspace> && npx tsc --noEmit -p .`. Lint the web a
 | `packages/rules` | Sports config, lifecycle, standings, bracket |
 | `packages/platform` | DynamoDB keys, AppSync publishing, logs, EMF metrics |
 | `services/fixtures` | Express + PostgreSQL (ECS Fargate). Migrations in `db/` |
-| `services/scoring` | SQS worker (EKS). `handler.ts` is the logic, `worker.ts` the loop |
+| `services/scoring` | SQS worker (ECS Fargate). `handler.ts` is the logic, `worker.ts` the loop |
 | `lambdas/src` | authorizer, points-calculator, bracket-updater, notifier |
 | `infra/lib` | CDK stacks; `infra/graphql/schema.graphql` |
-| `k8s/scoring` | Deployment, HPA, PDB (envsubst variables) |
+| `k8s/scoring` | EKS manifests from the original design; not deployed |
 | `pipeline` | buildspec.yml, deploy-scoring.yml, appspec.yaml |
 | `web/src/lib/live` | Data layer: config, AppSync client, AWS/local sources, auth |
 | `web/src/app/console` | Staff console (scorekeeper + official) |

@@ -6,7 +6,6 @@ Ask the tutor which account the group deploys to, and check these limits first. 
 
 | Check | How | If it fails |
 |---|---|---|
-| EKS allowed | Console → EKS → Create cluster (cancel before creating) | Run the Scoring Service on ECS too, show Kubernetes with Minikube (proposal risk 1) |
 | Can create IAM roles | `aws iam create-role` with a test trust policy | AWS Academy Learner Lab blocks this. CDK creates a role for almost every resource, so the CDK app needs a LabRole mode (see "Learner Lab" below) |
 | CodeCommit / CodeStar connections | Console → Developer Tools → Connections | Build and deploy from CodeBuild started by hand |
 | Budget alert | Billing → Budgets: USD 5, 10, 20 alerts | – |
@@ -16,7 +15,6 @@ Ask the tutor which account the group deploys to, and check these limits first. 
 - Node.js 22, npm 10
 - AWS CLI v2, configured (`aws sts get-caller-identity` works)
 - Docker (to build the first images)
-- kubectl 1.33 (to inspect the cluster)
 
 ## 2. Install and test
 
@@ -67,16 +65,12 @@ npx cdk deploy MatchDay-Compute MatchDay-Api MatchDay-Frontend MatchDay-Monitori
 npx cdk deploy MatchDay-Pipeline      # once codestarConnectionArn is set
 ```
 
-Deploy the Scoring Service the first time by hand (the pipeline does it afterwards):
+The Scoring Service is an ECS Fargate service in `MatchDay-Compute`, so it starts with the stack
+(both images must be in ECR first). Check that both services are running:
 
 ```bash
-aws eks update-kubeconfig --name matchday
-export SCORING_IMAGE=$REGISTRY/matchday/scoring:latest AWS_REGION_NAME=us-east-1
-export QUEUE_URL=$(aws cloudformation describe-stacks --stack-name MatchDay-Integration --query "Stacks[0].Outputs[?OutputKey=='QueueUrl'].OutputValue" --output text)
-export APPSYNC_URL=$(aws cloudformation describe-stacks --stack-name MatchDay-Integration --query "Stacks[0].Outputs[?OutputKey=='GraphqlUrl'].OutputValue" --output text)
-export EVENT_BUS_NAME=matchday MATCH_STATE_TABLE=MatchState MATCH_EVENTS_TABLE=MatchEvents
-for f in k8s/scoring/*.yaml; do envsubst < "$f" | kubectl apply -f -; done
-kubectl -n matchday rollout status deployment/scoring
+aws ecs describe-services --cluster matchday --services fixtures scoring --query "services[].[serviceName,runningCount,desiredCount]" --output table
+aws logs tail /matchday/scoring --since 10m
 ```
 
 ## 5. Load the demo tournaments
@@ -101,7 +95,7 @@ curl -X POST "$API_URL/tournaments/1/members" -H "Authorization: $ID_TOKEN" -H "
 ## 6. After every work session
 
 ```bash
-npm run destroy:compute -w infra      # removes Api and Compute (EKS, ECS, ALB, NAT stays in Network)
+npm run destroy:compute -w infra      # removes Api and Compute (ECS, ALB; the NAT gateway stays in Network)
 ```
 
 To stop the NAT gateway as well, destroy `MatchDay-Network` last (and redeploy it next time).
@@ -109,7 +103,7 @@ To stop the NAT gateway as well, destroy `MatchDay-Network` last (and redeploy i
 ## Learner Lab
 
 AWS Academy Learner Lab accounts cannot create IAM roles. Every CDK construct here that creates a
-role (Lambda, ECS task roles, EKS, Step Functions, CodeBuild) would need the provided `LabRole`
+role (Lambda, ECS task roles, Step Functions, CodeBuild) would need the provided `LabRole`
 instead. If the tutor confirms the group must use Learner Lab, the next change is a `useLabRole`
 context flag that passes `iam.Role.fromRoleArn(this, "LabRole", ...)` to each construct, and the
 report describes the least-privilege roles as the production design (proposal risk table).

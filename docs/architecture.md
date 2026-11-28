@@ -8,7 +8,7 @@ sequenceDiagram
   participant G as API Gateway
   participant A as Lambda authorizer
   participant Q as SQS score-events.fifo
-  participant K as Scoring Service (EKS)
+  participant K as Scoring Service (ECS Fargate)
   participant D as DynamoDB
   participant P as AppSync
   participant F as Fans' screens
@@ -57,12 +57,12 @@ flowchart TB
   subgraph VPC["VPC 10.0.0.0/16 · us-east-1"]
     subgraph AZa["AZ a"]
       PUBa[Public subnet: NAT gateway]
-      APPa[App subnet: ECS task · EKS node · ALB · VPC link ENI · authorizer λ]
+      APPa[App subnet: ECS tasks · ALB · VPC link ENI · authorizer λ]
       DATAa[Data subnet: RDS primary]
     end
     subgraph AZb["AZ b"]
       PUBb[Public subnet]
-      APPb[App subnet: ECS task · EKS node · ALB]
+      APPb[App subnet: ECS tasks · ALB]
       DATAb[Data subnet: RDS standby when Multi-AZ]
     end
     GW[Gateway endpoints: DynamoDB, S3]
@@ -86,7 +86,7 @@ traffic is logged by VPC Flow Logs.
 | API Gateway → SQS directly for scoring | No compute in the write path; nothing is lost if the Scoring Service restarts (NFR3) |
 | Trusted fields as SQS message attributes | API Gateway never assembles JSON from strings; clients cannot set tournament, user or time |
 | One FIFO group per match | Commands for a match apply in order; matches run in parallel |
-| Conditional writes on `version` | Two pods or a retried message can never apply a change twice |
+| Conditional writes on `version` | Two tasks or a retried message can never apply a change twice |
 | Only the Scoring Service writes MatchState | Lambdas ask it to place bracket teams (`assign` command) instead of writing its table |
 | Standings computed again from all confirmed results | Idempotent: a retried Points Calculator gives the same table |
 | Static web app + AppSync | No web servers to run; one subscription per screen keeps a tournament live |

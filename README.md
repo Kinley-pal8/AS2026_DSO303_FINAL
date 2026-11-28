@@ -11,7 +11,7 @@ Supabase). This project keeps those screens and rebuilds everything behind them 
 ## How it fits together
 
 ```
-Scorekeeper phone ──POST──► API Gateway ──► SQS FIFO (one group per match) ──► Scoring Service (EKS, HPA 2–6)
+Scorekeeper phone ──POST──► API Gateway ──► SQS FIFO (one group per match) ──► Scoring Service (ECS Fargate, 2–6 tasks)
                                 │                                                   │  DynamoDB MatchState / MatchEvents
                                 │                                                   ├─► AppSync publishChange ──► every screen (WebSocket)
                                 │                                                   └─► EventBridge MatchEnded
@@ -30,10 +30,10 @@ More: [docs/architecture.md](docs/architecture.md).
 | `packages/rules` | Sport rules as config, match lifecycle, standings, bracket. Pure TypeScript, shared by everything | – |
 | `packages/platform` | DynamoDB keys, AppSync publishing (SigV4), JSON logs and EMF metrics | – |
 | `services/fixtures` | Tournaments, teams, fixtures, staff memberships, follows | ECS Fargate + RDS |
-| `services/scoring` | SQS worker: validates and applies score commands | EKS |
+| `services/scoring` | SQS worker: validates and applies score commands | ECS Fargate |
 | `lambdas` | Points Calculator, Bracket Updater, Notifier, API authorizer | Lambda |
 | `infra` | AWS CDK app: 10 stacks, every resource as code | CloudFormation |
-| `k8s/scoring` | Deployment, HPA, PodDisruptionBudget | EKS |
+| `k8s/scoring` | Deployment, HPA, PodDisruptionBudget (EKS design, not deployed) | – |
 | `pipeline` | CodeBuild build/deploy specs, CodeDeploy appspec | CodePipeline |
 | `web` | Next.js static export: public screens + staff console | S3 + CloudFront |
 | `data/cst-2026.json` | The CST tournament (33 teams, 68 matches, 20 real results) as seed data | – |
