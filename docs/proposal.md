@@ -11,7 +11,7 @@ Oct 1, 2026 · revised Nov 28, 2026
 | Module tutor | Norbu Tshering Lepcha |
 | Submitted | \[Submission date\] |
 
-**Revision (28 Nov 2026).** The Scoring Service now runs on Amazon ECS Fargate instead of Amazon EKS. Same code and container image, same SQS queue in front of it, and the same 2–6 instance autoscaling, but with no cluster control plane or worker nodes to pay for and manage. This cuts the running cost by about half and removes the riskiest setup step before the demo. The Kubernetes manifests written for EKS (Deployment, HorizontalPodAutoscaler, PodDisruptionBudget) stay in the repository as the original design. The project was also deployed to an AWS free-plan account rather than Learner Lab, so each service has its own least-privilege IAM role. CodeDeploy is not available on the free plan, so both services use ECS rolling deployments with automatic rollback (the ECS deployment circuit breaker) instead of CodeDeploy blue/green. Everything else in this proposal is unchanged.
+**Revision (28 Nov 2026).** The Scoring Service now runs on Amazon ECS Fargate instead of Amazon EKS. Same code and container image, same SQS queue in front of it, and the same 2–6 instance autoscaling, but with no cluster control plane or worker nodes to pay for and manage. This cuts the running cost by about half and removes the riskiest setup step before the demo. The Kubernetes manifests written for EKS (Deployment, HorizontalPodAutoscaler, PodDisruptionBudget) stay in the repository as the original design. The project was also deployed to an AWS free-plan account rather than Learner Lab, so each service has its own least-privilege IAM role. CodeDeploy is not available on the free plan, so both services use ECS rolling deployments with automatic rollback (the ECS deployment circuit breaker) instead of CodeDeploy blue/green. **Sport focus:** this version focuses on football, end to end from the scorekeeper's phone to the standings. Because each sport's rules are a configuration in the rules package, basketball and other sports such as volleyball or archery can be added in the future without changing the services; basketball's rules are already written and unit tested, and its screens are the next step. Everything else in this proposal is unchanged.
 
 ## Executive summary
 
@@ -57,7 +57,7 @@ MatchDay Live is a cloud-native platform on AWS that lets any organizer run a sp
 6. Keep each tournament's data separate, so organizers manage only their own tournaments.
 7. Handle match-day traffic spikes without losing a single score update, and cost close to nothing when no tournament is running.
 
-**Sports covered:** football and basketball, both built in the 1-month version. The Scoring Service reads each sport's rules from a configuration, so the same code scores both, and a later sport such as volleyball or archery needs only a new configuration. Volleyball is left out for now because its set logic (sets to 25, won by 2 clear points) needs extra time.
+**Sports covered:** football in this version, end to end. The Scoring Service reads each sport's rules from a configuration, so other sports can be added in the future with a new configuration rather than new services. Basketball's rules (free throws, field goals, three-pointers, quarters, overtime) are already implemented and tested, and its screens are the next step; volleyball and archery follow the same path later. (Revised 28 Nov: the original plan built basketball in the 1-month version too.)
 
 | Sport | Score events | Periods | Who wins the match |
 | --- | --- | --- | --- |
@@ -521,7 +521,7 @@ By the end of Week 4 the group delivers a working, deployed system, a pipeline t
 1. **Hook (1 min):** show a QR code; the examiners and class open the live scoreboard on their phones.
 2. **Architecture (2 min):** walk the architecture diagram once, top to bottom.
 3. **Any tournament (1 min):** an organizer creates a third, brand-new 4-team cup on the spot and invites a scorekeeper, live (FR1, FR11).
-4. **Live scoring (3 min):** a teammate records football goals and a basketball three-pointer from a phone; scores change on the projector and every phone within 2 seconds (FR2, FR3).
+4. **Live scoring (3 min):** a teammate records football goals from a phone; scores change on the projector and every phone within 2 seconds (FR2, FR3).
 5. **Verification (2 min):** end the match, show the Step Functions execution waiting; the official approves and the standings update (FR4, FR6). Dispute one result to show it is blocked (FR5).
 6. **Bracket (1 min):** confirm a semi-final; the winner appears in the final (FR7).
 7. **Resilience (2 min):** run a load script sending 500 events while a teammate stops a Scoring task (`aws ecs stop-task`); ECS starts a replacement. Show SQS depth rise and fall and no lost events (NFR2, NFR3).
