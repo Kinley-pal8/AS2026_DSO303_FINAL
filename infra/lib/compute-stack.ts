@@ -79,7 +79,7 @@ export class ComputeStack extends Stack {
     });
     taskDef.taskRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AWSXRayDaemonWriteAccess"));
     integration.bus.grantPutEventsTo(taskDef.taskRole);
-    taskDef.taskRole.addToPrincipalPolicy(new iam.PolicyStatement({ actions: ["sns:Subscribe"], resources: [integration.alertsTopic.topicArn] }));
+    taskDef.taskRole.addToPrincipalPolicy(new iam.PolicyStatement({ actions: ["sns:Subscribe", "sns:Unsubscribe"], resources: [integration.alertsTopic.topicArn] }));
     taskDef.taskRole.addToPrincipalPolicy(new iam.PolicyStatement({ actions: ["cognito-idp:ListUsers"], resources: [props.userPool.userPoolArn] }));
 
     const serviceSg = new ec2.SecurityGroup(this, "FixturesSg", { vpc, description: "Fixtures Service tasks" });

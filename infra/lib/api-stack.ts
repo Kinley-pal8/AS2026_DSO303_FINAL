@@ -169,6 +169,8 @@ export class ApiStack extends Stack {
     proxyTo(tournaments.addResource("import"), "POST", "/tournaments/import", true);
     const t = tournaments.addResource("{tid}");
     proxyTo(t, "GET", "/tournaments/{tid}", false, ["tid"]);
+    proxyTo(t, "PATCH", "/tournaments/{tid}", true, ["tid"]);
+    proxyTo(t, "DELETE", "/tournaments/{tid}", true, ["tid"]);
     proxyTo(t.addResource("snapshot"), "GET", "/tournaments/{tid}/snapshot", false, ["tid"]);
     proxyTo(t.addResource("members"), "POST", "/tournaments/{tid}/members", true, ["tid"]);
     const fixtures = t.addResource("fixtures");

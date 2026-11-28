@@ -3,7 +3,7 @@
 // the caller's Cognito user id in `x-user-id`; the service checks membership again (defence in depth).
 import express, { type NextFunction, type Request, type Response } from "express";
 import { CognitoIdentityProviderClient, ListUsersCommand } from "@aws-sdk/client-cognito-identity-provider";
-import { SNSClient, SubscribeCommand } from "@aws-sdk/client-sns";
+import { SNSClient, SubscribeCommand, UnsubscribeCommand } from "@aws-sdk/client-sns";
 import { SPORTS, type SportId } from "@matchday/rules";
 import { config } from "./config.js";
 import { query, transaction } from "./db.js";
@@ -159,6 +159,57 @@ export function createApp() {
     if (!t) throw new HttpError(404, "No such tournament");
     const rules = await query("select sport, points_win, points_draw, points_loss from sport_rules where tournament_id = $1", [tid]);
     res.json({ tournament: t, sports: rules });
+  }));
+
+  // The organizer edits a tournament: name and dates any time; points per result only while it
+  // has no matches (each match keeps the points it was scheduled with, so standings stay consistent).
+  app.patch("/tournaments/:tid", wrap(async (req, res) => {
+    const tid = idParam(req, "tid");
+    await requireRole(req, tid, ["organizer"]);
+    const b = req.body as Record<string, unknown>;
+    const date = (key: string) => {
+      if (b[key] == null) return null;
+      const v = String(b[key]);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new HttpError(400, `${key} must be a date like 2026-12-01`);
+      return v;
+    };
+    const name = b.name == null ? null : text(b, "name");
+    const startDate = date("startDate");
+    const endDate = date("endDate");
+    const points = b.points as { win?: unknown; draw?: unknown; loss?: unknown } | undefined;
+    await transaction(async (c) => {
+      const t = await c.query("update tournaments set name = coalesce($2, name), start_date = coalesce($3::date, start_date), end_date = coalesce($4::date, end_date) where id = $1", [tid, name, startDate, endDate]);
+      if (!t.rowCount) throw new HttpError(404, "No such tournament");
+      if (points) {
+        const p = [points.win, points.draw, points.loss].map(Number);
+        if (p.some((n) => !Number.isInteger(n) || n < 0 || n > 10)) throw new HttpError(400, "Points must be whole numbers from 0 to 10");
+        const { rows } = await c.query<{ n: string }>("select count(*) as n from matches where tournament_id = $1", [tid]);
+        if (Number(rows[0].n) > 0) throw new HttpError(409, "Points can't change once matches are scheduled");
+        await c.query("update sport_rules set points_win = $2, points_draw = $3, points_loss = $4 where tournament_id = $1", [tid, ...p]);
+      }
+    });
+    res.json({ id: tid, updated: true });
+  }));
+
+  // The organizer removes a tournament: its teams, matches, staff and followers go with it
+  // (foreign keys cascade), and followers' email subscriptions are cancelled first.
+  app.delete("/tournaments/:tid", wrap(async (req, res) => {
+    const tid = idParam(req, "tid");
+    await requireRole(req, tid, ["organizer"]);
+    const subs = await query<{ subscription_arn: string | null }>(
+      "select f.subscription_arn from follows f join teams t on t.id = f.team_id where t.tournament_id = $1", [tid]);
+    for (const { subscription_arn: arn } of subs) {
+      // Unconfirmed subscriptions have no ARN yet ("pending confirmation"): nothing to cancel.
+      if (!arn || !arn.startsWith("arn:")) continue;
+      try {
+        await sns.send(new UnsubscribeCommand({ SubscriptionArn: arn }));
+      } catch {
+        // Already gone: carry on removing the tournament.
+      }
+    }
+    const { rowCount } = await transaction((c) => c.query("delete from tournaments where id = $1", [tid]));
+    if (!rowCount) throw new HttpError(404, "No such tournament");
+    res.json({ id: tid, deleted: true });
   }));
 
   // FR11: the organizer invites staff by email; their access is limited to this tournament.
