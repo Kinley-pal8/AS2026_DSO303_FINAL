@@ -50,12 +50,26 @@ export class FrontendStack extends Stack {
       ],
     });
 
+    // The static export has a folder per page (console/index.html); CloudFront only adds index.html
+    // at the root, so this maps /console/ and /console to /console/index.html.
+    const indexPages = new cloudfront.Function(this, "IndexPages", {
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      code: cloudfront.FunctionCode.fromInline(`
+function handler(event) {
+  var req = event.request;
+  if (req.uri.endsWith("/")) req.uri += "index.html";
+  else if (req.uri.split("/").pop().indexOf(".") === -1) req.uri += "/index.html";
+  return req;
+}`),
+    });
+
     this.distribution = new cloudfront.Distribution(this, "Cdn", {
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(bucket),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
         compress: true,
+        functionAssociations: [{ function: indexPages, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
       },
       additionalBehaviors: {
         // Settings change on every deploy: never cache them long.
@@ -66,7 +80,11 @@ export class FrontendStack extends Stack {
         },
       },
       defaultRootObject: "index.html",
-      errorResponses: [{ httpStatus: 404, responseHttpStatus: 404, responsePagePath: "/404.html", ttl: Duration.minutes(1) }],
+      // A private bucket answers 403 for a missing file: show the 404 page for both.
+      errorResponses: [
+        { httpStatus: 404, responseHttpStatus: 404, responsePagePath: "/404.html", ttl: Duration.minutes(1) },
+        { httpStatus: 403, responseHttpStatus: 404, responsePagePath: "/404.html", ttl: Duration.minutes(1) },
+      ],
       priceClass: cloudfront.PriceClass.PRICE_CLASS_200, // includes edge locations in India, nearest to Bhutan
       webAclId: waf.attrArn,
       minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
