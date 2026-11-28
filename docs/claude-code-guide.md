@@ -42,7 +42,7 @@ problems early. Fix anything that fails before you sleep.
 
 **8 AM to noon**
 - Build and push the Docker images (section 1.3). Docker Desktop must be running.
-- Deploy Compute, Api, Frontend and Monitoring (section 1.4). EKS takes about 20 minutes: start it first.
+- Deploy Compute, Api, Frontend and Monitoring (section 1.4). The Scoring Service now runs on ECS Fargate and starts with Compute.
 
 **Noon to 5 PM**
 - Smoke test (section 1.5). Fix failures one prompt at a time ("When a deploy fails" prompt).
@@ -51,14 +51,14 @@ problems early. Fix anything that fails before you sleep.
 **Evening**
 - Record the full demo on AWS: score on a phone → live update → end → official approves → standings
   change. This is the backup if the network fails.
-- Screenshots: Step Functions execution, CloudWatch dashboard, DynamoDB items, EKS pods
-  (`kubectl -n matchday get pods`), the CDK stacks in CloudFormation.
+- Screenshots: Step Functions execution, CloudWatch dashboard, DynamoDB items, ECS services
+  (`aws ecs describe-services --cluster matchday --services fixtures scoring`), the CDK stacks in CloudFormation.
 - Slides and rehearsal with all 4 members; each presents the part they own.
 - **Destroy compute before sleeping:** `npm run destroy:compute -w infra`.
 
 ### 30 Nov (presentation day)
 
-- Redeploy compute in the morning (about 25 minutes) and redeploy the Scoring Service to EKS (section 1.4).
+- Redeploy compute in the morning (about 25 minutes) (the Scoring Service starts with it).
 - Run the smoke test once. If anything fails, present from the recording and screenshots.
 - Destroy compute after the presentation.
 
@@ -69,7 +69,7 @@ Proposal (5): already submitted. The rest is what the 30 Nov presentation and do
 | Marks | Item | What earns it | Status |
 | --- | --- | --- | --- |
 | 10 | Functional requirements | Live demo of FR1–FR11 (table below) | Code done; needs the AWS deploy |
-| 4 | AWS service integration | One score travelling API Gateway → SQS → EKS → DynamoDB → AppSync → phones, then EventBridge → Step Functions → Lambda → SNS | Needs the AWS deploy |
+| 4 | AWS service integration | One score travelling API Gateway → SQS → ECS Scoring Service → DynamoDB → AppSync → phones, then EventBridge → Step Functions → Lambda → SNS | Needs the AWS deploy |
 | 2 | Architecture design | Diagram matching what is deployed (`docs/architecture.md`, `docs/proposal.md`) | Done |
 | 2 | Code quality and AWS SDK | Tests (`npm test`), clean repo, AWS SDK for JavaScript v3 in services and Lambdas | Done |
 | 2 | Deployment and configuration | CDK stacks in CloudFormation, CDK code; pipeline code even if not run | Needs the AWS deploy |

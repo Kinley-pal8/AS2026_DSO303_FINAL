@@ -1,6 +1,6 @@
 # MatchDay Live — DSO303 Final Project Proposal & Design
 
-Oct 1, 2026
+Oct 1, 2026 · revised Nov 28, 2026
 
 | Proposal detail |  |
 | --- | --- |
@@ -11,6 +11,8 @@ Oct 1, 2026
 | Module tutor | Norbu Tshering Lepcha |
 | Submitted | \[Submission date\] |
 
+**Revision (28 Nov 2026).** The Scoring Service now runs on Amazon ECS Fargate instead of Amazon EKS. Same code and container image, same SQS queue in front of it, and the same 2–6 instance autoscaling, but with no cluster control plane or worker nodes to pay for and manage. This cuts the running cost by about half and removes the riskiest setup step before the demo. The Kubernetes manifests written for EKS (Deployment, HorizontalPodAutoscaler, PodDisruptionBudget) stay in the repository as the original design. The project was also deployed to an AWS free-plan account rather than Learner Lab, so each service has its own least-privilege IAM role. CodeDeploy is not available on the free plan, so both services use ECS rolling deployments with automatic rollback (the ECS deployment circuit breaker) instead of CodeDeploy blue/green. Everything else in this proposal is unchanged.
+
 ## Executive summary
 
 MatchDay Live is a cloud-native AWS platform that lets any organizer run a football or basketball tournament with live scores, verified results and automatic standings, built by a group of 4 in 4 weeks for under USD 20.
@@ -19,9 +21,9 @@ MatchDay Live is a cloud-native AWS platform that lets any organizer run a footb
 
 **The solution.** Organizers create a tournament and invite their own scorekeepers and officials. Scorekeepers record events from a phone, and every viewer sees the score change within 2 seconds. A result counts only after an official approves it; the standings and knockout bracket then update automatically, and teams get alerts.
 
-**How it is built.** A Fixtures Service runs on Amazon ECS Fargate, and a Scoring Service runs on Amazon EKS with autoscaling. Score events pass through an SQS queue, so none are lost during busy moments, and AppSync pushes them live to every screen. Step Functions runs the result approval workflow, and three Lambda functions update standings, advance brackets and send SNS alerts, while a fourth checks permissions on every API call. Data lives in RDS and DynamoDB.
+**How it is built.** A Fixtures Service runs on Amazon ECS Fargate, and a Scoring Service runs as a second autoscaling ECS Fargate service. Score events pass through an SQS queue, so none are lost during busy moments, and AppSync pushes them live to every screen. Step Functions runs the result approval workflow, and three Lambda functions update standings, advance brackets and send SNS alerts, while a fourth checks permissions on every API call. Data lives in RDS and DynamoDB.
 
-**Delivery and operations.** The whole system is defined in AWS CDK and deployed through CodePipeline, CodeBuild and CodeDeploy. CloudWatch, X-Ray and CloudTrail provide monitoring, and Cognito, IAM, KMS, Secrets Manager and WAF secure it.
+**Delivery and operations.** The whole system is defined in AWS CDK and deployed through CodePipeline and CodeBuild, with ECS rolling deployments. CloudWatch, X-Ray and CloudTrail provide monitoring, and Cognito, IAM, KMS, Secrets Manager and WAF secure it.
 
 **Scope and plan.** A working football MVP is due at the end of Week 2, basketball and the remaining integrations in Week 3, and security, monitoring and documentation in Week 4. Volleyball, ElastiCache, App Mesh and Fault Injection Service were left out to fit the time, with each cut explained in the report.
 
@@ -41,7 +43,7 @@ Local sports tournaments need a simple, reliable way to publish live scores and 
 
 ## Project overview and objectives
 
-MatchDay Live is a cloud-native platform on AWS that lets any organizer run a sports tournament: a college sports week, a school meet, a dzongkhag league or a club cup. Organizers set up the tournament, scorekeepers record live scores, and anyone can follow results and standings in real time. It is built to use every major concept in DSO303, from ECS and EKS to Step Functions, CI/CD, observability and security.
+MatchDay Live is a cloud-native platform on AWS that lets any organizer run a sports tournament: a college sports week, a school meet, a dzongkhag league or a club cup. Organizers set up the tournament, scorekeepers record live scores, and anyone can follow results and standings in real time. It is built to use every major concept in DSO303, from containers on ECS to Step Functions, CI/CD, observability and security.
 
 **Who it is for.** Organizers of college, school, dzongkhag and club tournaments, their scorekeepers and officials, and the fans who follow them (see Statement of need).
 
@@ -106,8 +108,8 @@ Each service below has a concrete job in MatchDay Live; none is included only to
 | Area | Service | Job in this project | Why this choice |
 | --- | --- | --- | --- |
 | Containers | Amazon ECS on Fargate | Runs the Fixtures Service | No servers to manage; fits a simple, steady CRUD service (PaaS model) |
-| Containers | Amazon EKS (managed node group) | Runs the Scoring Service | Handles the bursty match-day load; shows Kubernetes orchestration with HPA |
-| Containers | Amazon ECR | Stores Docker images for both services | Private registry integrated with ECS, EKS and CodeBuild |
+| Containers | Amazon ECS Fargate (second service) | Runs the Scoring Service | Handles the bursty match-day load with service auto scaling (2–6 tasks); no cluster or nodes to manage. Replaces the planned EKS cluster (see Revision) |
+| Containers | Amazon ECR | Stores Docker images for both services | Private registry integrated with ECS and CodeBuild |
 | Serverless | AWS Lambda | Points calculator, bracket updater, notifier, API authorizer | Event-driven, short tasks; pays nothing when idle (FaaS model) |
 | API | Amazon API Gateway (REST) | Public entry point for tournaments, fixtures, results | Throttling, authorizer, request validation |
 | API | AWS AppSync (GraphQL) | Live score subscriptions to browsers | Built-in WebSocket subscriptions; no socket server to run |
@@ -120,14 +122,14 @@ Each service below has a concrete job in MatchDay Live; none is included only to
 | Database | Amazon DynamoDB | Score events, match state, standings, brackets | Millisecond writes at burst; on-demand pricing |
 | Storage | Amazon S3 + CloudFront | Hosts the web front end | Static hosting at edge locations |
 | Identity | Amazon Cognito | Login for organizers, scorekeepers and officials | Managed sign-up and login; roles checked per tournament |
-| CI/CD | CodeCommit/GitHub, CodeBuild, CodeDeploy, CodePipeline | Build, test and deploy both services | Required by Learning Outcome 5 |
+| CI/CD | CodeCommit/GitHub, CodeBuild, CodePipeline, ECS rolling deploys | Build, test and deploy both services | Required by Learning Outcome 5 |
 | IaC | AWS CDK | Defines all infrastructure | Repeatable environments; CloudFormation underneath |
 | Observability | CloudWatch, X-Ray, CloudTrail | Metrics, logs, traces, audit | Required by Learning Outcome 8 |
 | Security | IAM, KMS, Secrets Manager, ACM, WAF | Access control and data protection | Required by Learning Outcome 9 |
 
 **Source control:** AWS closed CodeCommit to new customers in 2024, so the project uses GitHub connected to CodePipeline through a CodeStar connection.
 
-**Removed to fit 1 month:** ElastiCache (standings live in DynamoDB), App Mesh (end of support on 30 September 2026; Cloud Map covers discovery), AWS Fault Injection Service (a pod is stopped with `kubectl` instead), a separate Bracket Service (now a Lambda), and the Audit Writer (the `MatchEvents` table already keeps every event). Each cut is a deliberate trade-off to fit the 4-week build, and none removes a required learning outcome.
+**Removed to fit 1 month:** ElastiCache (standings live in DynamoDB), App Mesh (end of support on 30 September 2026; Cloud Map covers discovery), AWS Fault Injection Service (a Scoring task is stopped with `aws ecs stop-task` instead), a separate Bracket Service (now a Lambda), and the Audit Writer (the `MatchEvents` table already keeps every event). Each cut is a deliberate trade-off to fit the 4-week build, and none removes a required learning outcome.
 
 ## Architecture design
 
@@ -143,7 +145,7 @@ flowchart LR
     APIGW[API Gateway REST] -->|score events| SQS[[SQS FIFO + DLQ]]
     APIGW -->|VPC link v2| ALB[Internal ALB] --> FIX[Fixtures Service · ECS Fargate] --> RDS[(RDS PostgreSQL)]
     AUTH[Lambda authorizer] -.-> APIGW
-    SQS --> SCO[Scoring Service · EKS HPA]
+    SQS --> SCO[Scoring Service · ECS Fargate 2–6 tasks]
     SCO --> DDB[(DynamoDB)]
     SCO -->|publishScore| APPSYNC[AppSync GraphQL]
     SCO -->|MatchEnded| EB[EventBridge]
@@ -156,7 +158,7 @@ flowchart LR
   end
   subgraph Ops["Monitoring and delivery"]
     CW[CloudWatch] --- XR[X-Ray] --- CT[CloudTrail]
-    PIPE[CodePipeline · CodeBuild · CodeDeploy] --> ECR[ECR]
+    PIPE[CodePipeline · CodeBuild · ECS deploy] --> ECR[ECR]
   end
   Users((Scorekeepers / fans)) --> WAF
   Users --> APIGW
@@ -168,7 +170,7 @@ flowchart LR
 
 The diagram shows three flows:
 
-- **Live score path:** a scorekeeper's event goes through API Gateway into an SQS FIFO queue, so a burst never drops an update. The Scoring Service on EKS writes it to DynamoDB and pushes it through AppSync to every viewer.
+- **Live score path:** a scorekeeper's event goes through API Gateway into an SQS FIFO queue, so a burst never drops an update. The Scoring Service on ECS Fargate writes it to DynamoDB and pushes it through AppSync to every viewer.
 - **After a match ends:** the Scoring Service publishes to EventBridge, which starts the Step Functions approval workflow. Once approved, Lambda functions update the standings through an AppSync mutation (so standings screens refresh live), update brackets in DynamoDB and send SNS alerts.
 - **App and fixtures requests:** CloudFront serves the web app from S3. API Gateway reaches the private Fixtures Service through a VPC link v2 to an internal Application Load Balancer, which AWS supports for REST APIs without a Network Load Balancer, and AppSync reads standings directly from DynamoDB.
 
@@ -181,15 +183,15 @@ The system splits into 2 container services, 3 event-handling Lambda functions a
 | Service | Runs on | Owns | Responsibilities | Talks to |
 | --- | --- | --- | --- | --- |
 | Fixtures Service | ECS Fargate (2 tasks, 2 AZs) | RDS PostgreSQL | Tournaments, sport rules, teams, venues, schedule, staff memberships | API Gateway through VPC link v2 and internal ALB; publishes `MatchScheduled` to EventBridge |
-| Scoring Service | EKS (HPA 2–6 pods) | DynamoDB `MatchEvents`, `MatchState` | Reads score events from SQS, validates them, updates live match state | Queue worker with no inbound traffic; calls AppSync mutation `publishScore`; publishes `MatchEnded` to EventBridge |
+| Scoring Service | ECS Fargate (2–6 tasks) | DynamoDB `MatchEvents`, `MatchState` | Reads score events from SQS, validates them, updates live match state | Queue worker with no inbound traffic; calls AppSync mutation `publishScore`; publishes `MatchEnded` to EventBridge |
 | Points Calculator | Lambda | DynamoDB `Standings` (written through AppSync) | Awards points by the tournament's rules once a result is approved | Invoked by Step Functions; calls AppSync mutation `updateStandings`, whose resolver writes DynamoDB and triggers `onStandingsChanged` |
 | Bracket Updater | Lambda | DynamoDB `Brackets` | Places the winner of a knockout match in the next round | Invoked by Step Functions |
 | Notifier | Lambda | none | Sends match reminders and result alerts | EventBridge rules, SNS |
 | API Authorizer | Lambda | none (reads `Membership`, result cached 5 minutes) | Checks the caller's role in that tournament on every write request | API Gateway |
 
-Score history (FR10) and standings are read by AppSync resolvers directly from DynamoDB, so the Scoring Service needs no load balancer or ingress on EKS.
+Score history (FR10) and standings are read by AppSync resolvers directly from DynamoDB, so the Scoring Service needs no load balancer or inbound traffic.
 
-**Why this split.** Fixtures change slowly and suit a relational model, so they run on simple Fargate tasks. Scoring is where the load is, so it gets Kubernetes autoscaling. Points, brackets and notifications are short reactions to a confirmed result, which is exactly what Lambda is for.
+**Why this split.** Fixtures change slowly and suit a relational model, so they run on simple Fargate tasks. Scoring is where the load is, so it gets its own service that scales on CPU, separate from Fixtures. Points, brackets and notifications are short reactions to a confirmed result, which is exactly what Lambda is for.
 
 **Key data models**
 
@@ -258,8 +260,8 @@ Every push to `main` builds, tests and deploys the changed service automatically
 1. **Source:** GitHub through a CodeStar connection.
 2. **Build (CodeBuild):** run unit tests, build both Docker images, scan them with ECR image scanning, push to ECR tagged with the commit ID.
 3. **Deploy:**
-   - Fixtures Service → CodeDeploy blue/green deployment on ECS, with automatic rollback if the health check fails.
-   - Scoring Service → CodeBuild runs `kubectl apply` against EKS with a rolling update.
+   - Fixtures Service → ECS rolling update behind the ALB; new tasks must pass the `/health` check or ECS rolls back automatically (planned as CodeDeploy blue/green, which the free-plan account does not offer).
+   - Scoring Service → ECS rolling update, with automatic rollback (deployment circuit breaker) if new tasks fail.
 4. **Manual approval** (team lead) before production, shown in the demo.
 
 Lambda functions and Step Functions are deployed with `cdk deploy` rather than their own pipelines, to save setup time.
@@ -271,7 +273,7 @@ matchday-live/
   infra/            # AWS CDK app (all stacks)
   services/
     fixtures/       # Dockerfile, tests
-    scoring/        # Dockerfile, Kubernetes manifests, tests
+    scoring/        # Dockerfile, tests (Kubernetes manifests from the EKS design in k8s/)
   functions/
     points-calculator/
     bracket-updater/
@@ -281,7 +283,7 @@ matchday-live/
   buildspec.yml
 ```
 
-**Infrastructure as Code with AWS CDK.** All resources are defined in CDK stacks: `NetworkStack` (VPC, subnets, security groups), `DataStack` (RDS, DynamoDB), `ComputeStack` (ECS cluster, EKS cluster), `IntegrationStack` (EventBridge, SQS, SNS, Step Functions, AppSync), `PipelineStack` and `MonitoringStack`. CDK synthesises CloudFormation templates, so the report can show both. `cdk destroy` removes everything after demos to control cost. Terraform (syllabus 5.3.3) is mentioned in the report as an alternative but not used, to keep one IaC tool.
+**Infrastructure as Code with AWS CDK.** All resources are defined in CDK stacks: `NetworkStack` (VPC, subnets, security groups), `DataStack` (RDS, DynamoDB), `ComputeStack` (ECS cluster with both services, internal ALB), `IntegrationStack` (EventBridge, SQS, SNS, Step Functions, AppSync), `PipelineStack` and `MonitoringStack`. CDK synthesises CloudFormation templates, so the report can show both. `cdk destroy` removes everything after demos to control cost. Terraform (syllabus 5.3.3) is mentioned in the report as an alternative but not used, to keep one IaC tool.
 
 ## Monitoring, logging and observability
 
@@ -295,17 +297,17 @@ A single CloudWatch dashboard, "Match Day Health", shows whether live scoring is
 | SQS queue depth (`score-events.fifo`) | SQS | Above 500 messages |
 | Messages in dead-letter queue | SQS | Any message (above 0) |
 | API Gateway 5XX errors | API Gateway | Above 1% of requests |
-| EKS pod CPU / ECS task CPU | Container Insights | Above 75% for 5 minutes |
+| Fixtures and Scoring task CPU | ECS service metrics | Above 75% for 5 minutes |
 | Lambda errors and throttles | Lambda | Above 0 for 5 minutes |
 | Step Functions failed executions | Step Functions | Above 0 |
 
-**Logging.** All services write structured JSON logs to CloudWatch Logs (Fluent Bit on EKS, the awslogs driver on ECS). Saved CloudWatch Logs Insights queries answer questions such as "all events for match 42" or "slowest API calls today". Logs older than 14 days move to S3; Amazon OpenSearch Service is described as an option for larger deployments but not deployed, to save cost.
+**Logging.** All services write structured JSON logs to CloudWatch Logs (the awslogs driver on ECS, built-in for Lambda). Saved CloudWatch Logs Insights queries answer questions such as "all events for match 42" or "slowest API calls today". Logs older than 14 days move to S3; Amazon OpenSearch Service is described as an option for larger deployments but not deployed, to save cost.
 
 **Tracing (X-Ray).** The X-Ray SDK (or AWS Distro for OpenTelemetry) instruments API Gateway, every service and Lambda, so one score event can be followed from the scorekeeper's phone to the viewer's screen.
 
-**Health checks.** ECS tasks expose `/health` for the load balancer; EKS pods use liveness and readiness probes, so a pod only starts reading from the queue once its DynamoDB and AppSync connections are ready.
+**Health checks.** Fixtures tasks expose `/health` for the load balancer; Scoring tasks have a container health check on `/ready`, which only passes once DynamoDB is reachable, and ECS replaces any task that fails it.
 
-**Alerting.** Every alarm sends an email through an SNS topic to the team. The HPA scales the Scoring Service automatically, so the queue-depth alarm is the signal that it is not keeping up.
+**Alerting.** Every alarm sends an email through an SNS topic to the team. ECS service auto scaling adds Scoring tasks automatically, so the queue-depth alarm is the signal that it is not keeping up.
 
 **Audit (CloudTrail).** CloudTrail records every AWS API call, such as who changed a security group or deleted a table. It complements the score history kept in the MatchEvents table.
 
@@ -317,13 +319,13 @@ Security follows least privilege at every layer: only a tournament's own verifie
 
 - One Cognito user pool for the platform. Viewers read public data without logging in.
 - Roles are per tournament: the `Membership` table says who is organizer, scorekeeper or official for each tournament. A Lambda authorizer on API Gateway checks it on every write, so a scorekeeper cannot verify their own match or touch another organizer's tournament.
-- Each ECS task and Lambda has its own IAM role; EKS pods use IAM Roles for Service Accounts (IRSA) or EKS Pod Identity. Example: the Scoring Service role can write only to the `MatchEvents` and `MatchState` tables.
+- Each ECS service and Lambda has its own IAM task or execution role. Example: the Scoring Service role can write only to the `MatchEvents` and `MatchState` tables.
 - No IAM users with long-term keys for services. Team members use individual IAM users or IAM Identity Center with MFA; if the class uses AWS Organizations, an SCP can block expensive instance types.
 
 **Network security (VPC)**
 
-- One VPC across 2 Availability Zones: public subnets (NAT gateway only), private app subnets (internal ALB, ECS tasks, EKS nodes) and private data subnets (RDS).
-- Security groups: the RDS group allows port 5432 only from the Fixtures Service group; EKS nodes accept no inbound traffic from outside the VPC.
+- One VPC across 2 Availability Zones: public subnets (NAT gateway only), private app subnets (internal ALB, ECS tasks) and private data subnets (RDS).
+- Security groups: the RDS group allows port 5432 only from the Fixtures Service group; Scoring tasks accept no inbound traffic at all.
 - Network ACLs add a subnet-level deny for unexpected ports; VPC Flow Logs go to CloudWatch Logs.
 - VPC endpoints for DynamoDB, S3, SQS and ECR keep traffic off the internet and reduce NAT cost.
 - AWS WAF on CloudFront and API Gateway with managed rules and a rate limit (e.g. 100 requests per 5 minutes per IP on write endpoints). AWS Shield Standard is included automatically.
@@ -337,28 +339,28 @@ Security follows least privilege at every layer: only a tournament's own verifie
 
 ## Cost estimate and optimization
 
-The trimmed stack costs roughly USD 0.29 per hour while running, so about 60 hours of build and demo time over 4 weeks keeps the project under USD 20. The figures are approximate on-demand prices for us-east-1; the final report will include a matching AWS Pricing Calculator estimate.
+The trimmed stack costs roughly USD 0.14 per hour while running (USD 0.29 with EKS, before the revision), so about 60 hours of build and demo time over 4 weeks keeps the project under USD 20. The figures are approximate on-demand prices for us-east-1; the final report will include a matching AWS Pricing Calculator estimate.
 
 | Component | Approx. cost per hour (USD) | Notes |
 | --- | --- | --- |
-| EKS control plane | 0.10 | Largest fixed cost; only run during work sessions |
-| EKS nodes (2 × t3.medium) | 0.08 | Spot instances lower this further |
 | NAT gateway (1) | 0.045 | One shared gateway, not one per AZ |
-| Application Load Balancer | 0.023 | Shared by ECS service |
-| ECS Fargate (2 small tasks) | 0.025 | 0.25 vCPU / 0.5 GB each |
+| Application Load Balancer | 0.023 | Internal, for the Fixtures Service |
+| ECS Fargate (4 small tasks: 2 Fixtures, 2 Scoring) | 0.02–0.05 | 0.25 vCPU / 0.5 GB each; mostly Fargate Spot |
+| AWS WAF (2 web ACLs) | 0.02 | API Gateway and CloudFront |
 | RDS (db.t3.micro or t4g.micro) | 0.02 or Free Tier |  |
 | Lambda, API Gateway, AppSync, SQS, SNS, EventBridge, DynamoDB on-demand, Step Functions | Close to 0 | Pay per request; demo traffic stays inside free allowances |
-| **Total while running** | **about 0.29** |  |
+| **Total while running** | **about 0.14** | EKS would have added about 0.15 (control plane and 2 nodes) |
 
 **Optimization strategies (Learning Outcome 10)**
 
 - `cdk destroy` the compute stacks after each session; keep only S3, DynamoDB and the pipeline, which cost almost nothing idle.
-- Use Fargate Spot for ECS and Spot instances for EKS nodes in non-production.
+- Use Fargate Spot for both ECS services in non-production, with one on-demand task each as a base.
+- Run the Scoring Service on Fargate instead of EKS: no control plane or idle nodes to pay for.
 - Use free gateway endpoints for S3 and DynamoDB to reduce NAT gateway data charges.
 - Set an AWS Budgets alert at USD 5, 10 and 20, and tag every resource with `project=matchday` so Cost Explorer can break costs down per service.
 - Production story for the report: in a real deployment, capacity follows the number of live tournaments: it scales up on busy match days and to near zero when no tournament is running, which is the core cost argument for cloud-native design. Many organizers sharing one platform also costs far less than each running their own servers.
 
-**Account constraints.** The build assumes an AWS Academy Learner Lab account. Its service and IAM limits are covered in the risks table under Feasibility.
+**Account constraints.** The build was planned for an AWS Academy Learner Lab account; it was deployed to an AWS free-plan account paid from promotional credits, with a USD 20 budget alert. Its limits are covered in the risks table under Feasibility.
 
 ## Budget and resources
 
@@ -378,7 +380,7 @@ The project needs about 170 hours of team time, free tools, and under USD 20 of 
 | --- | --- | --- |
 | AWS account (Learner Lab or student account) | All cloud resources | Under USD 20 (see cost estimate) |
 | GitHub | Source control, project board, CodePipeline source | Free |
-| AWS CLI, AWS CDK, eksctl, kubectl, Docker | Building and deploying | Free |
+| AWS CLI, AWS CDK, Docker | Building and deploying | Free |
 | VS Code | Development | Free |
 | draw.io with AWS Architecture Icons | Architecture diagrams | Free |
 | k6 or Artillery | Load testing the score path | Free |
@@ -399,9 +401,8 @@ The trimmed project is feasible for a group of 4 in 4 weeks because every compon
 
 | Risk | Likelihood | Fallback |
 | --- | --- | --- |
-| EKS not allowed in the lab account | Medium | Run Scoring Service on ECS too and show Kubernetes with Minikube locally; confirm with the tutor in Week 1 |
-| Learner Lab blocks creating IAM roles | High | Use the provided `LabRole` for ECS tasks, Lambda and EKS nodes; document per-service least-privilege roles as the production design |
-| EKS setup takes longer than Week 1 | Medium | Use `eksctl` with defaults first, move it into CDK later |
+| EKS not allowed or too costly for the account | Medium | **Happened:** the Scoring Service moved to ECS Fargate; the Kubernetes manifests stay in the repository as the EKS design |
+| Learner Lab blocks creating IAM roles | High | Use the provided `LabRole` for ECS tasks and Lambda; document per-service least-privilege roles as the production design. (Avoided: a free-plan account was used instead) |
 | VPC link v2 not yet supported in the CDK version used | Low | Create it with the AWS CLI or console and record the steps |
 | CodeCommit not available | High | GitHub with a CodeStar connection |
 | Costs overrun | Low | Budgets alert at USD 5; destroy stacks after every session |
@@ -413,7 +414,7 @@ The build fits in 4 weeks, with a working MVP fixed at the end of Week 2; presen
 
 | Week | Focus | Milestone |
 | --- | --- | --- |
-| 1 | Foundation: VPC, CDK stacks, EKS and ECS clusters, RDS, DynamoDB, Cognito | Base infrastructure deployed |
+| 1 | Foundation: VPC, CDK stacks, ECS cluster, RDS, DynamoDB, Cognito | Base infrastructure deployed |
 | 2 | Football MVP: fixtures, live football scoring, standings, end to end | **Working MVP (hard checkpoint)** |
 | - - - | *Everything below adds to a working system* | |
 | 3 | Basketball rules, Step Functions approval, brackets, SNS alerts, pipeline | All core and stretch integrations |
@@ -425,9 +426,9 @@ Everything after the dashed line adds to a system that already works, so a late 
 
 | Member | Owns | Backup reviewer for |
 | --- | --- | --- |
-| Member 1: Platform lead | VPC, CDK stacks, EKS cluster, IAM, KMS, WAF, cost report | Member 4 |
+| Member 1: Platform lead | VPC, CDK stacks, ECS cluster, IAM, KMS, WAF, cost report | Member 4 |
 | Member 2: Fixtures and front end | Fixtures Service on ECS, RDS, API Gateway, Cognito, Lambda authorizer, web app on S3 + CloudFront | Member 3 |
-| Member 3: Live scoring | Scoring Service on EKS with football and basketball rules, SQS, DynamoDB, AppSync | Member 2 |
+| Member 3: Live scoring | Scoring Service on ECS Fargate with football and basketball rules, SQS, DynamoDB, AppSync | Member 2 |
 | Member 4: Workflows and DevOps | Step Functions, EventBridge, event-handling Lambdas, SNS, CodePipeline, CloudWatch, X-Ray | Member 1 |
 
 Everyone writes the documentation for their own services; Member 1 assembles the final report.
@@ -448,8 +449,8 @@ Progress is tracked weekly against the work plan, and the finished system is jud
 | Measure | Target | How it is checked |
 | --- | --- | --- |
 | Score latency | Under 2 seconds from phone to every screen | CloudWatch custom metric, p95 |
-| Reliability | No lost score events | Load test of 500 events with a pod deleted; dead-letter queue stays empty |
-| Scalability | 500 concurrent viewers, 50 events per second | k6 load test with HPA scaling observed |
+| Reliability | No lost score events | Load test of 500 events with a Scoring task stopped; dead-letter queue stays empty |
+| Scalability | 500 concurrent viewers, 50 events per second | k6 load test with ECS service auto scaling observed |
 | Functional coverage | All 8 core requirements working | Demo checklist against FR1–FR11 |
 | Delivery | Every commit deployed by the pipeline | CodePipeline run history |
 | Cost | Under USD 20 for the build | AWS Budgets and Cost Explorer by `project=matchday` tag |
@@ -462,13 +463,13 @@ MatchDay Live covers all 10 DSO303 learning outcomes and all 8 syllabus units; t
 
 | LO | Outcome (short) | Where it is met |
 | --- | --- | --- |
-| 1 | Cloud-native principles, IaaS/PaaS/FaaS trade-offs | EC2 nodes (IaaS) vs Fargate (PaaS) vs Lambda (FaaS) compared in the report |
-| 2 | Containers on ECS and EKS | Fixtures Service on ECS Fargate; Scoring Service on EKS with HPA |
+| 1 | Cloud-native principles, IaaS/PaaS/FaaS trade-offs | EC2 nodes (IaaS, the EKS option) vs Fargate (PaaS) vs Lambda (FaaS) compared in the report, including why Scoring moved to Fargate |
+| 2 | Containers on ECS and EKS | Both services on ECS Fargate, Scoring with auto scaling 2–6 tasks; EKS manifests (Deployment, HPA, PDB) written but not deployed |
 | 3 | Serverless with Lambda | Points Calculator, Bracket Updater, Notifier, Lambda authorizer |
 | 4 | Microservices with API Gateway, AppSync, App Mesh | REST via API Gateway, live GraphQL via AppSync, discovery via Cloud Map (App Mesh retired; explained in report) |
-| 5 | CI/CD with Code\* tools | CodePipeline with CodeBuild and CodeDeploy blue/green |
+| 5 | CI/CD with Code\* tools | CodePipeline with CodeBuild and ECS rolling deploys with automatic rollback |
 | 6 | Integrate S3, RDS, DynamoDB, SQS, SNS | All five used, plus EventBridge |
-| 7 | Resilience and scalability patterns | SQS buffering + DLQ, Step Functions retries/timeouts, HPA, multi-AZ, pod-failure test |
+| 7 | Resilience and scalability patterns | SQS buffering + DLQ, Step Functions retries/timeouts, ECS auto scaling, multi-AZ, task-failure test |
 | 8 | Monitoring with CloudWatch, X-Ray, CloudTrail | Match Day Health dashboard, alarms, traces, CloudTrail |
 | 9 | Security: IAM, network, data protection | Cognito, per-service IAM roles, private subnets, WAF, KMS, Secrets Manager, ACM |
 | 10 | Cost analysis and optimization | Pricing Calculator estimate, Budgets, tags, destroy-between-sessions |
@@ -478,10 +479,10 @@ MatchDay Live covers all 10 DSO303 learning outcomes and all 8 syllabus units; t
 | Unit | Topic | Used in |
 | --- | --- | --- |
 | I | Cloud-native architecture, Regions/AZs, CloudFront | Multi-AZ VPC; front end on S3 + CloudFront |
-| II | Docker and ECS | Images in ECR; ECS task definitions, Fargate, ALB, service auto-scaling, blue/green deploys |
-| III | Kubernetes on EKS | eksctl/CDK cluster, managed node group, kubectl, manifests, HPA |
+| II | Docker and ECS | Images in ECR; ECS task definitions, Fargate, ALB, service auto-scaling, rolling deploys with circuit-breaker rollback |
+| III | Kubernetes on EKS | Manifests written (Deployment, HPA, PodDisruptionBudget); deployment moved to ECS Fargate for cost and reliability (see Revision) |
 | IV | Microservices | Decomposition by capability, API Gateway, AppSync, Cloud Map, Step Functions retries, SQS/SNS bulkheads |
-| V | CI/CD and IaC | CodePipeline, CodeBuild, CodeDeploy, ECR; AWS CDK (CloudFormation) |
+| V | CI/CD and IaC | CodePipeline, CodeBuild, ECS deploy actions, ECR; AWS CDK (CloudFormation) |
 | VI | Services integration | S3, RDS, DynamoDB, SQS, SNS, EventBridge |
 | VII | Observability | CloudWatch metrics, Logs Insights, dashboards, alarms, X-Ray, health and readiness probes |
 | VIII | Security | IAM roles/policies, security groups, NACLs, Flow Logs, WAF, Shield, KMS, ACM, Secrets Manager |
@@ -523,13 +524,13 @@ By the end of Week 4 the group delivers a working, deployed system, a pipeline t
 4. **Live scoring (3 min):** a teammate records football goals and a basketball three-pointer from a phone; scores change on the projector and every phone within 2 seconds (FR2, FR3).
 5. **Verification (2 min):** end the match, show the Step Functions execution waiting; the official approves and the standings update (FR4, FR6). Dispute one result to show it is blocked (FR5).
 6. **Bracket (1 min):** confirm a semi-final; the winner appears in the final (FR7).
-7. **Resilience (2 min):** run a load script sending 500 events while a teammate deletes a Scoring pod with `kubectl`. Show SQS depth rise and fall and no lost events (NFR2, NFR3).
+7. **Resilience (2 min):** run a load script sending 500 events while a teammate stops a Scoring task (`aws ecs stop-task`); ECS starts a replacement. Show SQS depth rise and fall and no lost events (NFR2, NFR3).
 8. **Observability and pipeline (2 min):** open the Match Day Health dashboard, one X-Ray trace, and a recent CodePipeline run.
 
 **Contingency.** A recorded walkthrough of steps 3–7 is kept as a fallback in case the network fails during the presentation.
 
 ## Conclusion
 
-MatchDay Live turns hand-run local tournaments into live, verified, shareable events, and it does so with a design that exercises every major part of DSO303: containers on ECS and EKS, serverless functions, event-driven integration, CI/CD, observability, security and cost control. The scope is sized for 4 weeks, with a working core by the end of Week 2 and clear fallbacks for each known risk.
+MatchDay Live turns hand-run local tournaments into live, verified, shareable events, and it does so with a design that exercises every major part of DSO303: containers on ECS Fargate, serverless functions, event-driven integration, CI/CD, observability, security and cost control. The scope is sized for 4 weeks, with a working core by the end of Week 2 and clear fallbacks for each known risk.
 
 We request approval of this proposal so the team can begin the foundation work in Week 1.
