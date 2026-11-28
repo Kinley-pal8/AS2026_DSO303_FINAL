@@ -1,0 +1,1335 @@
+{
+  "tournament": {
+    "name": "CST Silver Jubilee Departmental Football Tournament",
+    "sport": "football",
+    "format": "groups_knockout",
+    "startDate": "2026-09-26",
+    "endDate": "2026-10-31",
+    "timezone": "Asia/Thimphu",
+    "points": {
+      "win": 3,
+      "draw": 1,
+      "loss": 0
+    }
+  },
+  "teams": [
+    {
+      "code": "DBR",
+      "slot": "A1",
+      "group": "A",
+      "name": "BBPL (Bhutan Brewary Private Limited)"
+    },
+    {
+      "code": "PTX",
+      "slot": "A2",
+      "group": "A",
+      "name": "Pling Taxi"
+    },
+    {
+      "code": "THS",
+      "slot": "A3",
+      "group": "A",
+      "name": "Thromde Sherig"
+    },
+    {
+      "code": "IMM",
+      "slot": "A4",
+      "group": "A",
+      "name": "Immigration"
+    },
+    {
+      "code": "BFA",
+      "slot": "A5",
+      "group": "A",
+      "name": "BFAL"
+    },
+    {
+      "code": "BPC",
+      "slot": "B1",
+      "group": "B",
+      "name": "BPC"
+    },
+    {
+      "code": "ZIM",
+      "slot": "B2",
+      "group": "B",
+      "name": "Zimdra FC"
+    },
+    {
+      "code": "ICP",
+      "slot": "B3",
+      "group": "B",
+      "name": "ICP, Phuentsholing"
+    },
+    {
+      "code": "CSK",
+      "slot": "B4",
+      "group": "B",
+      "name": "CST Kangtsey"
+    },
+    {
+      "code": "BCC",
+      "slot": "C1",
+      "group": "C",
+      "name": "BCCL"
+    },
+    {
+      "code": "GCB",
+      "slot": "C2",
+      "group": "C",
+      "name": "GCBS"
+    },
+    {
+      "code": "PHO",
+      "slot": "C3",
+      "group": "C",
+      "name": "Pling Hospital"
+    },
+    {
+      "code": "STC",
+      "slot": "C4",
+      "group": "C",
+      "name": "STCBL"
+    },
+    {
+      "code": "FIF",
+      "slot": "D1",
+      "group": "D",
+      "name": "FI FC"
+    },
+    {
+      "code": "570",
+      "slot": "D2",
+      "group": "D",
+      "name": "570 MW"
+    },
+    {
+      "code": "TCC",
+      "slot": "D3",
+      "group": "D",
+      "name": "TCC"
+    },
+    {
+      "code": "DLJ",
+      "slot": "D4",
+      "group": "D",
+      "name": "Druk Larjung"
+    },
+    {
+      "code": "MDP",
+      "slot": "E1",
+      "group": "E",
+      "name": "MDP FC"
+    },
+    {
+      "code": "CSU",
+      "slot": "E2",
+      "group": "E",
+      "name": "CST United"
+    },
+    {
+      "code": "PEL",
+      "slot": "E3",
+      "group": "E",
+      "name": "Pelden Warriors"
+    },
+    {
+      "code": "FCB",
+      "slot": "E4",
+      "group": "E",
+      "name": "FCB"
+    },
+    {
+      "code": "BSM",
+      "slot": "F1",
+      "group": "F",
+      "name": "BSMPL"
+    },
+    {
+      "code": "OGU",
+      "slot": "F2",
+      "group": "F",
+      "name": "OG United"
+    },
+    {
+      "code": "DFA",
+      "slot": "F3",
+      "group": "F",
+      "name": "DFAL"
+    },
+    {
+      "code": "DGP",
+      "slot": "F4",
+      "group": "F",
+      "name": "DGPC United"
+    },
+    {
+      "code": "RIC",
+      "slot": "G1",
+      "group": "G",
+      "name": "RICBL"
+    },
+    {
+      "code": "BOB",
+      "slot": "G2",
+      "group": "G",
+      "name": "BOBL"
+    },
+    {
+      "code": "COK",
+      "slot": "G3",
+      "group": "G",
+      "name": "Coca Cola"
+    },
+    {
+      "code": "BEA",
+      "slot": "G4",
+      "group": "G",
+      "name": "BEA"
+    },
+    {
+      "code": "BBP",
+      "slot": "H1",
+      "group": "H",
+      "name": "Bhutan Board Product Limited (BBPL)"
+    },
+    {
+      "code": "TML",
+      "slot": "H2",
+      "group": "H",
+      "name": "Tashi Metals"
+    },
+    {
+      "code": "BLT",
+      "slot": "H3",
+      "group": "H",
+      "name": "Bhutan Lottery"
+    },
+    {
+      "code": "PTD",
+      "slot": "H4",
+      "group": "H",
+      "name": "PTDP"
+    }
+  ],
+  "matches": [
+    {
+      "number": 1,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-09-26T18:30:00+06:00",
+      "notes": "OPENING MATCH (Group A) - inaugural ceremony",
+      "home": {
+        "team": "THS"
+      },
+      "away": {
+        "team": "IMM"
+      }
+    },
+    {
+      "number": 2,
+      "stage": "group",
+      "group": "D",
+      "label": null,
+      "kickoffAt": "2026-09-27T16:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "FIF"
+      },
+      "away": {
+        "team": "DLJ"
+      }
+    },
+    {
+      "number": 3,
+      "stage": "group",
+      "group": "H",
+      "label": null,
+      "kickoffAt": "2026-09-27T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BBP"
+      },
+      "away": {
+        "team": "PTD"
+      }
+    },
+    {
+      "number": 4,
+      "stage": "group",
+      "group": "B",
+      "label": null,
+      "kickoffAt": "2026-09-27T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "ZIM"
+      },
+      "away": {
+        "team": "ICP"
+      }
+    },
+    {
+      "number": 5,
+      "stage": "group",
+      "group": "F",
+      "label": null,
+      "kickoffAt": "2026-09-28T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BSM"
+      },
+      "away": {
+        "team": "DGP"
+      }
+    },
+    {
+      "number": 6,
+      "stage": "group",
+      "group": "D",
+      "label": null,
+      "kickoffAt": "2026-09-28T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "570"
+      },
+      "away": {
+        "team": "TCC"
+      }
+    },
+    {
+      "number": 7,
+      "stage": "group",
+      "group": "B",
+      "label": null,
+      "kickoffAt": "2026-09-29T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BPC"
+      },
+      "away": {
+        "team": "CSK"
+      }
+    },
+    {
+      "number": 8,
+      "stage": "group",
+      "group": "H",
+      "label": null,
+      "kickoffAt": "2026-09-29T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "TML"
+      },
+      "away": {
+        "team": "BLT"
+      }
+    },
+    {
+      "number": 9,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-09-30T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "PTX"
+      },
+      "away": {
+        "team": "BFA"
+      }
+    },
+    {
+      "number": 10,
+      "stage": "group",
+      "group": "F",
+      "label": null,
+      "kickoffAt": "2026-09-30T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "OGU"
+      },
+      "away": {
+        "team": "DFA"
+      }
+    },
+    {
+      "number": 11,
+      "stage": "group",
+      "group": "C",
+      "label": null,
+      "kickoffAt": "2026-10-01T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BCC"
+      },
+      "away": {
+        "team": "STC"
+      }
+    },
+    {
+      "number": 12,
+      "stage": "group",
+      "group": "C",
+      "label": null,
+      "kickoffAt": "2026-10-01T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "GCB"
+      },
+      "away": {
+        "team": "PHO"
+      }
+    },
+    {
+      "number": 13,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-10-02T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "DBR"
+      },
+      "away": {
+        "team": "BFA"
+      }
+    },
+    {
+      "number": 14,
+      "stage": "group",
+      "group": "H",
+      "label": null,
+      "kickoffAt": "2026-10-02T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BBP"
+      },
+      "away": {
+        "team": "BLT"
+      }
+    },
+    {
+      "number": 15,
+      "stage": "group",
+      "group": "B",
+      "label": null,
+      "kickoffAt": "2026-10-03T16:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BPC"
+      },
+      "away": {
+        "team": "ICP"
+      }
+    },
+    {
+      "number": 16,
+      "stage": "group",
+      "group": "B",
+      "label": null,
+      "kickoffAt": "2026-10-03T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "CSK"
+      },
+      "away": {
+        "team": "ZIM"
+      }
+    },
+    {
+      "number": 17,
+      "stage": "group",
+      "group": "E",
+      "label": null,
+      "kickoffAt": "2026-10-03T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "CSU"
+      },
+      "away": {
+        "team": "PEL"
+      }
+    },
+    {
+      "number": 18,
+      "stage": "group",
+      "group": "D",
+      "label": null,
+      "kickoffAt": "2026-10-04T16:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "FIF"
+      },
+      "away": {
+        "team": "TCC"
+      }
+    },
+    {
+      "number": 19,
+      "stage": "group",
+      "group": "D",
+      "label": null,
+      "kickoffAt": "2026-10-04T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "DLJ"
+      },
+      "away": {
+        "team": "570"
+      }
+    },
+    {
+      "number": 20,
+      "stage": "group",
+      "group": "E",
+      "label": null,
+      "kickoffAt": "2026-10-04T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "MDP"
+      },
+      "away": {
+        "team": "FCB"
+      }
+    },
+    {
+      "number": 21,
+      "stage": "group",
+      "group": "G",
+      "label": null,
+      "kickoffAt": "2026-10-05T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "RIC"
+      },
+      "away": {
+        "team": "BEA"
+      }
+    },
+    {
+      "number": 22,
+      "stage": "group",
+      "group": "G",
+      "label": null,
+      "kickoffAt": "2026-10-05T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BOB"
+      },
+      "away": {
+        "team": "COK"
+      }
+    },
+    {
+      "number": 23,
+      "stage": "group",
+      "group": "F",
+      "label": null,
+      "kickoffAt": "2026-10-06T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BSM"
+      },
+      "away": {
+        "team": "DFA"
+      }
+    },
+    {
+      "number": 24,
+      "stage": "group",
+      "group": "F",
+      "label": null,
+      "kickoffAt": "2026-10-06T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "DGP"
+      },
+      "away": {
+        "team": "OGU"
+      }
+    },
+    {
+      "number": 25,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-10-07T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "DBR"
+      },
+      "away": {
+        "team": "IMM"
+      }
+    },
+    {
+      "number": 26,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-10-07T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BFA"
+      },
+      "away": {
+        "team": "THS"
+      }
+    },
+    {
+      "number": 27,
+      "stage": "group",
+      "group": "E",
+      "label": null,
+      "kickoffAt": "2026-10-08T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "FCB"
+      },
+      "away": {
+        "team": "CSU"
+      }
+    },
+    {
+      "number": 28,
+      "stage": "group",
+      "group": "H",
+      "label": null,
+      "kickoffAt": "2026-10-08T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "PTD"
+      },
+      "away": {
+        "team": "TML"
+      }
+    },
+    {
+      "number": 29,
+      "stage": "group",
+      "group": "B",
+      "label": null,
+      "kickoffAt": "2026-10-09T18:00:00+06:00",
+      "notes": "Group B final matchday",
+      "home": {
+        "team": "BPC"
+      },
+      "away": {
+        "team": "ZIM"
+      }
+    },
+    {
+      "number": 30,
+      "stage": "group",
+      "group": "B",
+      "label": null,
+      "kickoffAt": "2026-10-09T20:00:00+06:00",
+      "notes": "Group B final matchday",
+      "home": {
+        "team": "ICP"
+      },
+      "away": {
+        "team": "CSK"
+      }
+    },
+    {
+      "number": 31,
+      "stage": "group",
+      "group": "C",
+      "label": null,
+      "kickoffAt": "2026-10-10T16:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BCC"
+      },
+      "away": {
+        "team": "PHO"
+      }
+    },
+    {
+      "number": 32,
+      "stage": "group",
+      "group": "C",
+      "label": null,
+      "kickoffAt": "2026-10-10T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "STC"
+      },
+      "away": {
+        "team": "GCB"
+      }
+    },
+    {
+      "number": 33,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-10-10T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "PTX"
+      },
+      "away": {
+        "team": "THS"
+      }
+    },
+    {
+      "number": 34,
+      "stage": "group",
+      "group": "E",
+      "label": null,
+      "kickoffAt": "2026-10-11T16:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "MDP"
+      },
+      "away": {
+        "team": "PEL"
+      }
+    },
+    {
+      "number": 35,
+      "stage": "group",
+      "group": "G",
+      "label": null,
+      "kickoffAt": "2026-10-11T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "RIC"
+      },
+      "away": {
+        "team": "COK"
+      }
+    },
+    {
+      "number": 36,
+      "stage": "group",
+      "group": "G",
+      "label": null,
+      "kickoffAt": "2026-10-11T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BEA"
+      },
+      "away": {
+        "team": "BOB"
+      }
+    },
+    {
+      "number": 37,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-10-12T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "DBR"
+      },
+      "away": {
+        "team": "THS"
+      }
+    },
+    {
+      "number": 38,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-10-12T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "IMM"
+      },
+      "away": {
+        "team": "PTX"
+      }
+    },
+    {
+      "number": 39,
+      "stage": "group",
+      "group": "E",
+      "label": null,
+      "kickoffAt": "2026-10-13T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "MDP"
+      },
+      "away": {
+        "team": "CSU"
+      }
+    },
+    {
+      "number": 40,
+      "stage": "group",
+      "group": "F",
+      "label": null,
+      "kickoffAt": "2026-10-13T20:00:00+06:00",
+      "notes": "Group F final matchday",
+      "home": {
+        "team": "DFA"
+      },
+      "away": {
+        "team": "DGP"
+      }
+    },
+    {
+      "number": 41,
+      "stage": "group",
+      "group": "D",
+      "label": null,
+      "kickoffAt": "2026-10-14T18:00:00+06:00",
+      "notes": "Group D final matchday",
+      "home": {
+        "team": "FIF"
+      },
+      "away": {
+        "team": "570"
+      }
+    },
+    {
+      "number": 42,
+      "stage": "group",
+      "group": "D",
+      "label": null,
+      "kickoffAt": "2026-10-14T20:00:00+06:00",
+      "notes": "Group D final matchday",
+      "home": {
+        "team": "TCC"
+      },
+      "away": {
+        "team": "DLJ"
+      }
+    },
+    {
+      "number": 43,
+      "stage": "group",
+      "group": "C",
+      "label": null,
+      "kickoffAt": "2026-10-15T18:00:00+06:00",
+      "notes": "Group C final matchday",
+      "home": {
+        "team": "BCC"
+      },
+      "away": {
+        "team": "GCB"
+      }
+    },
+    {
+      "number": 44,
+      "stage": "group",
+      "group": "C",
+      "label": null,
+      "kickoffAt": "2026-10-15T20:00:00+06:00",
+      "notes": "Group C final matchday",
+      "home": {
+        "team": "PHO"
+      },
+      "away": {
+        "team": "STC"
+      }
+    },
+    {
+      "number": 45,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-10-16T18:00:00+06:00",
+      "notes": "Group A final matchday",
+      "home": {
+        "team": "DBR"
+      },
+      "away": {
+        "team": "PTX"
+      }
+    },
+    {
+      "number": 46,
+      "stage": "group",
+      "group": "A",
+      "label": null,
+      "kickoffAt": "2026-10-16T20:00:00+06:00",
+      "notes": "Group A final matchday",
+      "home": {
+        "team": "IMM"
+      },
+      "away": {
+        "team": "BFA"
+      }
+    },
+    {
+      "number": 47,
+      "stage": "group",
+      "group": "G",
+      "label": null,
+      "kickoffAt": "2026-10-17T16:00:00+06:00",
+      "notes": "Group G final matchday",
+      "home": {
+        "team": "RIC"
+      },
+      "away": {
+        "team": "BOB"
+      }
+    },
+    {
+      "number": 48,
+      "stage": "group",
+      "group": "G",
+      "label": null,
+      "kickoffAt": "2026-10-17T18:00:00+06:00",
+      "notes": "Group G final matchday",
+      "home": {
+        "team": "COK"
+      },
+      "away": {
+        "team": "BEA"
+      }
+    },
+    {
+      "number": 49,
+      "stage": "group",
+      "group": "H",
+      "label": null,
+      "kickoffAt": "2026-10-17T20:00:00+06:00",
+      "notes": "Group H final matchday",
+      "home": {
+        "team": "BLT"
+      },
+      "away": {
+        "team": "PTD"
+      }
+    },
+    {
+      "number": 50,
+      "stage": "group",
+      "group": "F",
+      "label": null,
+      "kickoffAt": "2026-10-18T16:00:00+06:00",
+      "notes": null,
+      "home": {
+        "team": "BSM"
+      },
+      "away": {
+        "team": "OGU"
+      }
+    },
+    {
+      "number": 51,
+      "stage": "group",
+      "group": "E",
+      "label": null,
+      "kickoffAt": "2026-10-18T18:00:00+06:00",
+      "notes": "Group E final matchday",
+      "home": {
+        "team": "PEL"
+      },
+      "away": {
+        "team": "FCB"
+      }
+    },
+    {
+      "number": 52,
+      "stage": "group",
+      "group": "H",
+      "label": null,
+      "kickoffAt": "2026-10-18T20:00:00+06:00",
+      "notes": "Group H final matchday",
+      "home": {
+        "team": "BBP"
+      },
+      "away": {
+        "team": "TML"
+      }
+    },
+    {
+      "number": 53,
+      "stage": "round_of_16",
+      "group": null,
+      "label": "R16-M1",
+      "kickoffAt": "2026-10-19T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "group_winner",
+        "group": "A",
+        "match": null
+      },
+      "away": {
+        "source": "group_runner_up",
+        "group": "B",
+        "match": null
+      }
+    },
+    {
+      "number": 54,
+      "stage": "round_of_16",
+      "group": null,
+      "label": "R16-M2",
+      "kickoffAt": "2026-10-19T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "group_winner",
+        "group": "C",
+        "match": null
+      },
+      "away": {
+        "source": "group_runner_up",
+        "group": "D",
+        "match": null
+      }
+    },
+    {
+      "number": 55,
+      "stage": "round_of_16",
+      "group": null,
+      "label": "R16-M4",
+      "kickoffAt": "2026-10-20T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "group_winner",
+        "group": "G",
+        "match": null
+      },
+      "away": {
+        "source": "group_runner_up",
+        "group": "H",
+        "match": null
+      }
+    },
+    {
+      "number": 56,
+      "stage": "round_of_16",
+      "group": null,
+      "label": "R16-M3",
+      "kickoffAt": "2026-10-20T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "group_winner",
+        "group": "E",
+        "match": null
+      },
+      "away": {
+        "source": "group_runner_up",
+        "group": "F",
+        "match": null
+      }
+    },
+    {
+      "number": 57,
+      "stage": "round_of_16",
+      "group": null,
+      "label": "R16-M5",
+      "kickoffAt": "2026-10-21T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "group_winner",
+        "group": "B",
+        "match": null
+      },
+      "away": {
+        "source": "group_runner_up",
+        "group": "A",
+        "match": null
+      }
+    },
+    {
+      "number": 58,
+      "stage": "round_of_16",
+      "group": null,
+      "label": "R16-M6",
+      "kickoffAt": "2026-10-21T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "group_winner",
+        "group": "D",
+        "match": null
+      },
+      "away": {
+        "source": "group_runner_up",
+        "group": "C",
+        "match": null
+      }
+    },
+    {
+      "number": 59,
+      "stage": "round_of_16",
+      "group": null,
+      "label": "R16-M8",
+      "kickoffAt": "2026-10-22T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "group_winner",
+        "group": "H",
+        "match": null
+      },
+      "away": {
+        "source": "group_runner_up",
+        "group": "G",
+        "match": null
+      }
+    },
+    {
+      "number": 60,
+      "stage": "round_of_16",
+      "group": null,
+      "label": "R16-M7",
+      "kickoffAt": "2026-10-22T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "group_winner",
+        "group": "F",
+        "match": null
+      },
+      "away": {
+        "source": "group_runner_up",
+        "group": "E",
+        "match": null
+      }
+    },
+    {
+      "number": 61,
+      "stage": "quarter_final",
+      "group": null,
+      "label": "QF1",
+      "kickoffAt": "2026-10-23T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "match_winner",
+        "group": null,
+        "match": 53
+      },
+      "away": {
+        "source": "match_winner",
+        "group": null,
+        "match": 54
+      }
+    },
+    {
+      "number": 62,
+      "stage": "quarter_final",
+      "group": null,
+      "label": "QF2",
+      "kickoffAt": "2026-10-23T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "match_winner",
+        "group": null,
+        "match": 56
+      },
+      "away": {
+        "source": "match_winner",
+        "group": null,
+        "match": 55
+      }
+    },
+    {
+      "number": 63,
+      "stage": "quarter_final",
+      "group": null,
+      "label": "QF3",
+      "kickoffAt": "2026-10-25T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "match_winner",
+        "group": null,
+        "match": 57
+      },
+      "away": {
+        "source": "match_winner",
+        "group": null,
+        "match": 58
+      }
+    },
+    {
+      "number": 64,
+      "stage": "quarter_final",
+      "group": null,
+      "label": "QF4",
+      "kickoffAt": "2026-10-25T20:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "match_winner",
+        "group": null,
+        "match": 60
+      },
+      "away": {
+        "source": "match_winner",
+        "group": null,
+        "match": 59
+      }
+    },
+    {
+      "number": 65,
+      "stage": "semi_final",
+      "group": null,
+      "label": "SF1",
+      "kickoffAt": "2026-10-27T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "match_winner",
+        "group": null,
+        "match": 61
+      },
+      "away": {
+        "source": "match_winner",
+        "group": null,
+        "match": 62
+      }
+    },
+    {
+      "number": 66,
+      "stage": "semi_final",
+      "group": null,
+      "label": "SF2",
+      "kickoffAt": "2026-10-28T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "match_winner",
+        "group": null,
+        "match": 63
+      },
+      "away": {
+        "source": "match_winner",
+        "group": null,
+        "match": 64
+      }
+    },
+    {
+      "number": 68,
+      "stage": "third_place",
+      "group": null,
+      "label": "3RD",
+      "kickoffAt": "2026-10-30T18:00:00+06:00",
+      "notes": null,
+      "home": {
+        "source": "match_loser",
+        "group": null,
+        "match": 65
+      },
+      "away": {
+        "source": "match_loser",
+        "group": null,
+        "match": 66
+      }
+    },
+    {
+      "number": 67,
+      "stage": "final",
+      "group": null,
+      "label": "FINAL",
+      "kickoffAt": "2026-10-31T18:00:00+06:00",
+      "notes": "Final, followed by prize distribution & closing ceremony",
+      "home": {
+        "source": "match_winner",
+        "group": null,
+        "match": 65
+      },
+      "away": {
+        "source": "match_winner",
+        "group": null,
+        "match": 66
+      }
+    }
+  ],
+  "results": [
+    {
+      "match": 1,
+      "home": 4,
+      "away": 2
+    },
+    {
+      "match": 2,
+      "home": 2,
+      "away": 9
+    },
+    {
+      "match": 3,
+      "home": 2,
+      "away": 12
+    },
+    {
+      "match": 4,
+      "home": 2,
+      "away": 4
+    },
+    {
+      "match": 5,
+      "home": 2,
+      "away": 1
+    },
+    {
+      "match": 6,
+      "home": 7,
+      "away": 4
+    },
+    {
+      "match": 7,
+      "home": 3,
+      "away": 5
+    },
+    {
+      "match": 8,
+      "home": 11,
+      "away": 0
+    },
+    {
+      "match": 9,
+      "home": 8,
+      "away": 1
+    },
+    {
+      "match": 10,
+      "home": 5,
+      "away": 2
+    },
+    {
+      "match": 11,
+      "home": 9,
+      "away": 1
+    },
+    {
+      "match": 12,
+      "home": 2,
+      "away": 1
+    },
+    {
+      "match": 13,
+      "home": 7,
+      "away": 0
+    },
+    {
+      "match": 14,
+      "home": 2,
+      "away": 4
+    },
+    {
+      "match": 15,
+      "home": 1,
+      "away": 17
+    },
+    {
+      "match": 16,
+      "home": 6,
+      "away": 6
+    },
+    {
+      "match": 17,
+      "home": 2,
+      "away": 3
+    },
+    {
+      "match": 18,
+      "home": 7,
+      "away": 4
+    },
+    {
+      "match": 19,
+      "home": 3,
+      "away": 2
+    },
+    {
+      "match": 20,
+      "home": 1,
+      "away": 2
+    }
+  ]
+}

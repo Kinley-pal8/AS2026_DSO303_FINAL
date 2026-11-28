@@ -1,0 +1,51 @@
+# CodeBuild: test everything, build both images, push them to ECR tagged with the commit, stop on
+# critical image-scan findings, and hand CodeDeploy the files it needs for the blue/green deploy.
+version: 0.2
+env:
+  shell: bash
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+  pre_build:
+    commands:
+      - TAG=${CODEBUILD_RESOLVED_SOURCE_VERSION:0:12}
+      - aws ecr get-login-password | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+      - npm ci --no-audit --no-fund
+  build:
+    commands:
+      - npm run build
+      - npm test
+      - npm run test -w web
+      - docker build -f services/fixtures/Dockerfile -t "$FIXTURES_REPO:$TAG" -t "$FIXTURES_REPO:latest" .
+      - docker build -f services/scoring/Dockerfile -t "$SCORING_REPO:$TAG" -t "$SCORING_REPO:latest" .
+      - docker push --all-tags "$FIXTURES_REPO"
+      - docker push --all-tags "$SCORING_REPO"
+      # ECR scans on push; fail the build on CRITICAL findings.
+      - |
+        for repo in matchday/fixtures matchday/scoring; do
+          aws ecr wait image-scan-complete --repository-name "$repo" --image-id imageTag="$TAG" || true
+          critical=$(aws ecr describe-image-scan-findings --repository-name "$repo" --image-id imageTag="$TAG" \
+            --query 'imageScanFindings.findingSeverityCounts.CRITICAL' --output text)
+          echo "$repo critical findings: $critical"
+          if [ "$critical" != "None" ] && [ "$critical" -gt 0 ]; then exit 1; fi
+        done
+  post_build:
+    commands:
+      # Files for CodeDeploy (ECS blue/green): the current task definition with the image as a placeholder.
+      - aws ecs describe-task-definition --task-definition "$TASK_FAMILY" --query taskDefinition > current.json
+      - >
+        jq '{family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, requiresCompatibilities, cpu, memory, runtimePlatform}
+        | .containerDefinitions |= map(if .name == "fixtures" then .image = "<IMAGE1_NAME>" else . end)' current.json > taskdef.json
+      - printf '{"ImageURI":"%s"}' "$FIXTURES_REPO:$TAG" > imageDetail.json
+      - printf '{"image":"%s"}' "$SCORING_REPO:$TAG" > scoringImage.json
+      - cp pipeline/appspec.yaml appspec.yaml
+artifacts:
+  files:
+    - taskdef.json
+    - appspec.yaml
+    - imageDetail.json
+    - scoringImage.json
+cache:
+  paths:
+    - /root/.npm/**/*

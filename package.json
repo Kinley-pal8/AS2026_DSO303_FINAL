@@ -1,0 +1,25 @@
+{
+  "name": "matchday-live",
+  "private": true,
+  "description": "MatchDay Live: cloud-native tournament scoring on AWS (DSO303 final project)",
+  "workspaces": [
+    "packages/rules",
+    "packages/platform",
+    "services/fixtures",
+    "services/scoring",
+    "lambdas",
+    "infra",
+    "web"
+  ],
+  "scripts": {
+    "build": "npm run build -w packages/rules -w packages/platform && npm run build -w services/fixtures -w services/scoring",
+    "test": "npm test -w packages/rules -w services/scoring -w lambdas -w web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "synth": "npm run synth -w infra",
+    "web:dev": "npm run build -w packages/rules && npm run dev -w web",
+    "web:build": "npm run build -w packages/rules && npm run build -w web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

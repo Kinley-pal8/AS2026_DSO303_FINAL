@@ -1,0 +1,24 @@
+{
+  "app": "npx tsx bin/matchday.ts",
+  "context": {
+    "project": "matchday",
+    "region": "us-east-1",
+    "alertEmail": "",
+    "githubOwner": "",
+    "githubRepo": "matchday-live",
+    "githubBranch": "main",
+    "codestarConnectionArn": "",
+    "rdsMultiAz": false,
+    "interfaceEndpoints": false,
+    "eksNodeInstanceType": "t3.medium",
+    "eksSpotNodes": true,
+    "fixturesImageTag": "latest",
+    "@aws-cdk/aws-events:requireEventBusPolicySid": true,
+    "@aws-cdk/aws-iam:minimizePolicies": true,
+    "@aws-cdk/core:checkSecretUsage": true,
+    "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
+    "@aws-cdk/aws-apigateway:disableCloudWatchRole": true,
+    "@aws-cdk/aws-ecs:enableImdsBlockingDeprecatedFeature": false,
+    "@aws-cdk/aws-ecs:disableEcsImdsBlocking": true
+  }
+}

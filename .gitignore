@@ -1,0 +1,12 @@
+node_modules/
+dist/
+cdk.out/
+.next/
+out/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+web/public/seed/

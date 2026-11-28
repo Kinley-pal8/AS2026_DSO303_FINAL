@@ -1,0 +1,14 @@
+# CodeBuild: rolling update of the Scoring Service on EKS with the image built in this pipeline run.
+version: 0.2
+env:
+  shell: bash
+phases:
+  install:
+    commands:
+      - curl -sLo /usr/local/bin/kubectl "https://dl.k8s.io/release/v1.33.0/bin/linux/amd64/kubectl" && chmod +x /usr/local/bin/kubectl
+  build:
+    commands:
+      - export SCORING_IMAGE=$(jq -r .image "$CODEBUILD_SRC_DIR_Built/scoringImage.json")
+      - aws eks update-kubeconfig --name "$CLUSTER_NAME"
+      - for f in k8s/scoring/*.yaml; do envsubst < "$f" | kubectl apply -f -; done
+      - kubectl -n "$NAMESPACE" rollout status deployment/scoring --timeout=5m

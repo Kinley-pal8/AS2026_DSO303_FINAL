@@ -1,0 +1,32 @@
+# 2–6 pods on CPU (proposal: EKS HPA 2–6). CPU tracks how many score commands a pod is applying.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: scoring
+  namespace: matchday
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: scoring }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 60 }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Pods, value: 2, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+---
+# Never take both pods down at once (node drains, upgrades).
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: scoring
+  namespace: matchday
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: scoring }

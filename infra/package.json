@@ -1,0 +1,26 @@
+{
+  "name": "@matchday/infra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AWS CDK app: every MatchDay Live resource as code",
+  "bin": { "matchday": "bin/matchday.js" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "synth": "cdk synth --quiet",
+    "deploy": "cdk deploy --all",
+    "destroy:compute": "cdk destroy MatchDay-Api MatchDay-Compute",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@aws-cdk/lambda-layer-kubectl-v33": "^2.0.0",
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "aws-cdk": "^2.1149.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,10 @@
+# CodeDeploy ECS blue/green: replace the Fixtures Service task set and shift the prod listener.
+version: 0.0
+Resources:
+  - TargetService:
+      Type: AWS::ECS::Service
+      Properties:
+        TaskDefinition: <TASK_DEFINITION>
+        LoadBalancerInfo:
+          ContainerName: fixtures
+          ContainerPort: 8080

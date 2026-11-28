@@ -1,0 +1,55 @@
+# Scoring Service on EKS. Applied by the pipeline (pipeline/deploy-scoring.yml) after envsubst fills
+# the ${...} values. The service account "scoring" is created by CDK with an IAM role (IRSA).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scoring
+  namespace: matchday
+  labels: { app: scoring }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: scoring }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: { app: scoring }
+    spec:
+      serviceAccountName: scoring
+      terminationGracePeriodSeconds: 40   # long poll (20 s) + finishing the batch in hand
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: scoring }
+      containers:
+        - name: scoring
+          image: ${SCORING_IMAGE}
+          ports:
+            - { name: probes, containerPort: 8080 }
+          env:
+            - { name: SERVICE_NAME, value: scoring }
+            - { name: AWS_REGION, value: "${AWS_REGION_NAME}" }
+            - { name: QUEUE_URL, value: "${QUEUE_URL}" }
+            - { name: APPSYNC_URL, value: "${APPSYNC_URL}" }
+            - { name: EVENT_BUS_NAME, value: "${EVENT_BUS_NAME}" }
+            - { name: MATCH_STATE_TABLE, value: "${MATCH_STATE_TABLE}" }
+            - { name: MATCH_EVENTS_TABLE, value: "${MATCH_EVENTS_TABLE}" }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          livenessProbe:
+            httpGet: { path: /healthz, port: probes }
+            periodSeconds: 10
+          readinessProbe:
+            # Ready only once DynamoDB is reachable: the pod starts reading the queue after that.
+            httpGet: { path: /ready, port: probes }
+            periodSeconds: 5
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }

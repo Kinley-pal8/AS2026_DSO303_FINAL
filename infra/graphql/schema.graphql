@@ -1,0 +1,33 @@
+# AppSync API for live screens. Fans read with the public API key; services publish with IAM.
+# Every change to a tournament (score, event, standings, bracket) goes out as one Change, and screens
+# subscribe to onChange(tournamentId), so one WebSocket subscription keeps a whole tournament live.
+
+type Change @aws_api_key @aws_iam {
+  tournamentId: ID!
+  table: String!
+  op: String!
+  row: AWSJSON!
+}
+
+type Page @aws_api_key @aws_iam {
+  items: AWSJSON!
+  nextToken: String
+}
+
+type Query {
+  "Live state of every match in a tournament (DynamoDB MatchState, GSI byTournament)."
+  liveState(tournamentId: ID!, nextToken: String): Page @aws_api_key @aws_iam
+  "Score history (FR10): every event of a tournament, oldest first."
+  matchEvents(tournamentId: ID!, nextToken: String): Page @aws_api_key @aws_iam
+  standings(tournamentId: ID!, sport: String!): Page @aws_api_key @aws_iam
+  brackets(tournamentId: ID!): Page @aws_api_key @aws_iam
+}
+
+type Mutation {
+  "Called by the Scoring Service and the Lambdas after they write DynamoDB; fans cannot call it."
+  publishChange(tournamentId: ID!, table: String!, op: String!, row: AWSJSON!): Change @aws_iam
+}
+
+type Subscription {
+  onChange(tournamentId: ID!): Change @aws_subscribe(mutations: ["publishChange"]) @aws_api_key @aws_iam
+}
