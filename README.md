@@ -34,7 +34,7 @@ More: [docs/architecture.md](docs/architecture.md).
 | `lambdas` | Points Calculator, Bracket Updater, Notifier, API authorizer | Lambda |
 | `infra` | AWS CDK app: 10 stacks, every resource as code | CloudFormation |
 | `k8s/scoring` | Deployment, HPA, PodDisruptionBudget (EKS design, not deployed) | – |
-| `pipeline` | CodeBuild build/deploy specs, CodeDeploy appspec | CodePipeline |
+| `pipeline` | CodeBuild build spec (tests, images, ECS image definitions) | CodePipeline |
 | `web` | Next.js static export: public screens + staff console | S3 + CloudFront |
 | `data/cst-2026.json` | The CST tournament (33 teams, 68 matches, 20 real results) as seed data | – |
 

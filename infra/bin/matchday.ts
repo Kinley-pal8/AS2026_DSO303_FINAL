@@ -83,7 +83,7 @@ if (ctx("codestarConnectionArn")) {
     branch: ctx("githubBranch") ?? "main",
     fixturesRepo: registry.fixtures,
     scoringRepo: registry.scoring,
-    deploymentGroup: compute.deploymentGroup,
+    fixturesService: compute.fixturesService,
     scoringService: compute.scoringService,
   });
 }

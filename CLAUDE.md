@@ -57,7 +57,7 @@ Typecheck a workspace: `cd <workspace> && npx tsc --noEmit -p .`. Lint the web a
 | `lambdas/src` | authorizer, points-calculator, bracket-updater, notifier |
 | `infra/lib` | CDK stacks; `infra/graphql/schema.graphql` |
 | `k8s/scoring` | EKS manifests from the original design; not deployed |
-| `pipeline` | buildspec.yml, deploy-scoring.yml, appspec.yaml |
+| `pipeline` | buildspec.yml (tests, images, ECS image definitions) |
 | `web/src/lib/live` | Data layer: config, AppSync client, AWS/local sources, auth |
 | `web/src/app/console` | Staff console (scorekeeper + official) |
 | `data/cst-2026.json` | Seed tournament |

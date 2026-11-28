@@ -1,8 +1,7 @@
 // CI/CD: GitHub (CodeStar connection) → CodeBuild (tests, images, ECR scan) → manual approval →
-// CodeDeploy blue/green for the Fixtures Service and an ECS rolling update for the Scoring Service.
+// ECS rolling updates (with automatic rollback) for the Fixtures and Scoring services.
 import { Duration, Stack, StackProps } from "aws-cdk-lib";
 import * as codebuild from "aws-cdk-lib/aws-codebuild";
-import * as codedeploy from "aws-cdk-lib/aws-codedeploy";
 import * as codepipeline from "aws-cdk-lib/aws-codepipeline";
 import * as cpactions from "aws-cdk-lib/aws-codepipeline-actions";
 import * as ecr from "aws-cdk-lib/aws-ecr";
@@ -17,7 +16,7 @@ export interface PipelineStackProps extends StackProps {
   branch: string;
   fixturesRepo: ecr.IRepository;
   scoringRepo: ecr.IRepository;
-  deploymentGroup: codedeploy.IEcsDeploymentGroup;
+  fixturesService: ecs.IBaseService;
   scoringService: ecs.IBaseService;
 }
 
@@ -36,7 +35,6 @@ export class PipelineStack extends Stack {
         FIXTURES_REPO: { value: props.fixturesRepo.repositoryUri },
         SCORING_REPO: { value: props.scoringRepo.repositoryUri },
         ECR_REGISTRY: { value: `${this.account}.dkr.ecr.${this.region}.amazonaws.com` },
-        TASK_FAMILY: { value: "matchday-fixtures" },
       },
       timeout: Duration.minutes(30),
       cache: codebuild.Cache.local(codebuild.LocalCacheMode.DOCKER_LAYER, codebuild.LocalCacheMode.SOURCE),
@@ -44,7 +42,7 @@ export class PipelineStack extends Stack {
     props.fixturesRepo.grantPullPush(build);
     props.scoringRepo.grantPullPush(build);
     props.fixturesRepo.grantRead(build);
-    build.addToRolePolicy(new iam.PolicyStatement({ actions: ["ecr:DescribeImageScanFindings", "ecs:DescribeTaskDefinition"], resources: ["*"] }));
+    build.addToRolePolicy(new iam.PolicyStatement({ actions: ["ecr:DescribeImageScanFindings"], resources: ["*"] }));
 
     new codepipeline.Pipeline(this, "Pipeline", {
       pipelineName: "matchday",
@@ -60,13 +58,7 @@ export class PipelineStack extends Stack {
         {
           stageName: "Deploy",
           actions: [
-            new cpactions.CodeDeployEcsDeployAction({
-              actionName: "FixturesBlueGreen",
-              deploymentGroup: props.deploymentGroup,
-              taskDefinitionTemplateInput: built,
-              appSpecTemplateInput: built,
-              containerImageInputs: [{ input: built, taskDefinitionPlaceholder: "IMAGE1_NAME" }],
-            }),
+            new cpactions.EcsDeployAction({ actionName: "FixturesRollingUpdate", service: props.fixturesService, imageFile: built.atPath("fixturesImageDefinitions.json") }),
             new cpactions.EcsDeployAction({ actionName: "ScoringRollingUpdate", service: props.scoringService, imageFile: built.atPath("scoringImageDefinitions.json") }),
           ],
         },

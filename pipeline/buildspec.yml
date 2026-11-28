@@ -1,5 +1,5 @@
 # CodeBuild: test everything, build both images, push them to ECR tagged with the commit, stop on
-# critical image-scan findings, and hand CodeDeploy the files it needs for the blue/green deploy.
+# critical image-scan findings, and write the image definitions the ECS deploy actions use.
 version: 0.2
 env:
   shell: bash
@@ -32,19 +32,12 @@ phases:
         done
   post_build:
     commands:
-      # Files for CodeDeploy (ECS blue/green): the current task definition with the image as a placeholder.
-      - aws ecs describe-task-definition --task-definition "$TASK_FAMILY" --query taskDefinition > current.json
-      - >
-        jq '{family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, requiresCompatibilities, cpu, memory, runtimePlatform}
-        | .containerDefinitions |= map(if .name == "fixtures" then .image = "<IMAGE1_NAME>" else . end)' current.json > taskdef.json
-      - printf '{"ImageURI":"%s"}' "$FIXTURES_REPO:$TAG" > imageDetail.json
+      # Image definitions for the ECS rolling updates (container name → image tagged with this commit).
+      - printf '[{"name":"fixtures","imageUri":"%s"}]' "$FIXTURES_REPO:$TAG" > fixturesImageDefinitions.json
       - printf '[{"name":"scoring","imageUri":"%s"}]' "$SCORING_REPO:$TAG" > scoringImageDefinitions.json
-      - cp pipeline/appspec.yaml appspec.yaml
 artifacts:
   files:
-    - taskdef.json
-    - appspec.yaml
-    - imageDetail.json
+    - fixturesImageDefinitions.json
     - scoringImageDefinitions.json
 cache:
   paths:

@@ -1,9 +1,8 @@
-// Compute: the Fixtures Service on ECS Fargate (blue/green with CodeDeploy) behind an internal ALB,
+// Compute: the Fixtures Service on ECS Fargate (rolling deploys with automatic rollback) behind an internal ALB,
 // and the Scoring Service, a second Fargate service in the same cluster that reads the score queue.
 // (It was planned on EKS; ECS keeps the demo cheaper and simpler. k8s/scoring keeps the manifests.)
 // Destroy this stack between work sessions.
 import { CfnOutput, Duration, RemovalPolicy, Stack, StackProps } from "aws-cdk-lib";
-import * as codedeploy from "aws-cdk-lib/aws-codedeploy";
 import * as cognito from "aws-cdk-lib/aws-cognito";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as ecr from "aws-cdk-lib/aws-ecr";
@@ -32,7 +31,6 @@ export class ComputeStack extends Stack {
   readonly alb: elbv2.ApplicationLoadBalancer;
   readonly prodListener: elbv2.ApplicationListener;
   readonly fixturesService: ecs.FargateService;
-  readonly deploymentGroup: codedeploy.EcsDeploymentGroup;
   readonly scoringService: ecs.FargateService;
   readonly scoringLogGroup: logs.LogGroup;
 
@@ -46,7 +44,6 @@ export class ComputeStack extends Stack {
 
     const albSg = new ec2.SecurityGroup(this, "AlbSg", { vpc, description: "Internal ALB: HTTP from the API Gateway VPC link only (inside the VPC)" });
     albSg.addIngressRule(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcp(80), "API Gateway VPC link v2");
-    albSg.addIngressRule(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcp(8080), "CodeDeploy test traffic");
     this.alb = new elbv2.ApplicationLoadBalancer(this, "InternalAlb", { vpc, internetFacing: false, vpcSubnets: appSubnets, securityGroup: albSg });
 
     const taskDef = new ecs.FargateTaskDefinition(this, "FixturesTask", { family: "matchday-fixtures", cpu: 256, memoryLimitMiB: 512, runtimePlatform: { cpuArchitecture: ecs.CpuArchitecture.X86_64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX } });
@@ -96,36 +93,27 @@ export class ComputeStack extends Stack {
       desiredCount: 2, // one task per AZ
       vpcSubnets: appSubnets,
       securityGroups: [serviceSg],
-      deploymentController: { type: ecs.DeploymentControllerType.CODE_DEPLOY },
       capacityProviderStrategies: [
         { capacityProvider: "FARGATE_SPOT", weight: 2 },
         { capacityProvider: "FARGATE", weight: 1, base: 1 },
       ],
-      circuitBreaker: undefined,
+      // Rolling deploy: new tasks must pass the ALB health check, otherwise ECS rolls back.
+      // (Planned as CodeDeploy blue/green; CodeDeploy is not available on the AWS free plan.)
+      circuitBreaker: { rollback: true },
+      minHealthyPercent: 100,
+      maxHealthyPercent: 200,
       healthCheckGracePeriod: Duration.seconds(30),
     });
     const scaling = this.fixturesService.autoScaleTaskCount({ minCapacity: 2, maxCapacity: 4 });
     scaling.scaleOnCpuUtilization("Cpu", { targetUtilizationPercent: 60 });
 
-    // Blue/green: CodeDeploy shifts the prod listener from blue to green after the test listener passes.
-    const targetGroup = (name: string) =>
-      new elbv2.ApplicationTargetGroup(this, name, {
-        vpc, port: 8080, protocol: elbv2.ApplicationProtocol.HTTP, targetType: elbv2.TargetType.IP,
-        healthCheck: { path: "/health", healthyThresholdCount: 2, interval: Duration.seconds(10), timeout: Duration.seconds(5) },
-        deregistrationDelay: Duration.seconds(10),
-      });
-    const blue = targetGroup("Blue");
-    const green = targetGroup("Green");
-    this.prodListener = this.alb.addListener("Prod", { port: 80, open: false, defaultTargetGroups: [blue] });
-    const testListener = this.alb.addListener("Test", { port: 8080, protocol: elbv2.ApplicationProtocol.HTTP, open: false, defaultTargetGroups: [green] });
-    this.fixturesService.attachToApplicationTargetGroup(blue);
-
-    this.deploymentGroup = new codedeploy.EcsDeploymentGroup(this, "FixturesDeploy", {
-      service: this.fixturesService,
-      blueGreenDeploymentConfig: { blueTargetGroup: blue, greenTargetGroup: green, listener: this.prodListener, testListener },
-      deploymentConfig: codedeploy.EcsDeploymentConfig.ALL_AT_ONCE,
-      autoRollback: { failedDeployment: true, stoppedDeployment: true },
+    const fixturesTargets = new elbv2.ApplicationTargetGroup(this, "FixturesTargets", {
+      vpc, port: 8080, protocol: elbv2.ApplicationProtocol.HTTP, targetType: elbv2.TargetType.IP,
+      healthCheck: { path: "/health", healthyThresholdCount: 2, interval: Duration.seconds(10), timeout: Duration.seconds(5) },
+      deregistrationDelay: Duration.seconds(10),
     });
+    this.prodListener = this.alb.addListener("Prod", { port: 80, open: false, defaultTargetGroups: [fixturesTargets] });
+    this.fixturesService.attachToApplicationTargetGroup(fixturesTargets);
 
     // ---- Scoring Service on ECS Fargate ----------------------------------------------------
     // An SQS worker: no load balancer and no inbound traffic. The task role holds exactly the
