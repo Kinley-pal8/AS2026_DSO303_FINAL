@@ -22,8 +22,12 @@ export function Organizer({ config, session, onSession, currentTournament }: {
   currentTournament: string;
 }) {
   const api = (config.apiUrl ?? "").replace(/\/?$/, "/");
-  const [open, setOpen] = useState(false);
-  const [tid, setTid] = useState(currentTournament);
+  // Rendered only after sign-in (in the browser), so reading the address here is safe.
+  // ?setup=1 means "just created": open this section on the new tournament.
+  const justCreated = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("setup");
+  const [open, setOpen] = useState(justCreated);
+  // Start empty: the tournament the console happens to show may belong to someone else.
+  const [tid, setTid] = useState(justCreated ? currentTournament : "");
   const [teams, setTeams] = useState<Team[]>([]);
   const [fixtures, setFixtures] = useState<Fixture[]>([]);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
@@ -53,7 +57,7 @@ export function Organizer({ config, session, onSession, currentTournament }: {
       body: JSON.stringify(body),
     });
     const json = await res.json().catch(() => ({}));
-    if (res.status === 401 || res.status === 403) throw new Error("Only this tournament's organizer can do that");
+    if (res.status === 401 || res.status === 403) throw new Error(`You aren't the organizer of tournament ${tid}. Create your own in step 1, or enter the number of one you organize.`);
     if (!res.ok) throw new Error((json as { error?: string }).error ?? `The server refused it (${res.status})`);
     return json as Record<string, unknown>;
   };
@@ -104,9 +108,12 @@ export function Organizer({ config, session, onSession, currentTournament }: {
             });
             // The new organizer role counts at once with a fresh token (permissions are cached per token).
             onSession(await refreshSession(config, session));
-            setTid(String(out.id));
             form.reset();
-            return `Created tournament ${out.id}. Now add its teams.`;
+            // Switch the whole console (header, matches, these steps) to the new tournament.
+            // A full load on purpose: the tournament's data is loaded once per page.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.assign(`/console/?t=${out.id}&setup=1`);
+            return `Created tournament ${out.id}. Opening it…`;
           });
         }}
       >
@@ -128,14 +135,23 @@ export function Organizer({ config, session, onSession, currentTournament }: {
       <div className={CARD}>
         <label className="block text-sm text-muted">
           Working on tournament
-          <input className={FIELD} inputMode="numeric" value={tid} onChange={(e) => setTid(e.target.value.replace(/\D/g, ""))} />
+          <input className={FIELD} inputMode="numeric" placeholder="Created above, or the number of one you organize" value={tid} onChange={(e) => setTid(e.target.value.replace(/\D/g, ""))} />
         </label>
-        <p className="text-sm">
-          <a className="font-semibold text-brand-text underline" href={`/?t=${tid}`}>Public view</a>
-          {" · "}
-          <a className="font-semibold text-brand-text underline" href={`/console/?t=${tid}`}>Score its matches</a>
-        </p>
+        {tid && (
+          <p className="text-sm">
+            <a className="font-semibold text-brand-text underline" href={`/?t=${tid}`}>Public view</a>
+            {" · "}
+            <a className="font-semibold text-brand-text underline" href={`/console/?t=${tid}`}>Score its matches</a>
+          </p>
+        )}
       </div>
+
+      {!tid ? (
+        <p className="rounded-2xl bg-card p-4 text-sm text-muted shadow-sm">
+          Create your tournament first (step 1). Then you can add its teams and matches and invite staff.
+        </p>
+      ) : (
+      <>
 
       <form
         className={CARD}
@@ -224,6 +240,9 @@ export function Organizer({ config, session, onSession, currentTournament }: {
         </select>
         <button className={`${PRIMARY} w-full`} disabled={busy}>Invite</button>
       </form>
+
+      </>
+      )}
 
       {message && (
         <p role="status" className={`rounded-xl p-3 text-sm ${message.error ? "bg-card text-card-red" : "bg-card text-muted"}`}>
