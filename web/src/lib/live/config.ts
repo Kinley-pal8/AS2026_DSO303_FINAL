@@ -45,3 +45,25 @@ export function tournamentId(c: RuntimeConfig): string {
   }
   return c.tournamentId ?? "1";
 }
+
+/** The tournament this tab chose (?t= now or earlier), or null when none was chosen. */
+export function chosenTournament(): string | null {
+  if (typeof window === "undefined") return null;
+  const fromUrl = new URLSearchParams(window.location.search).get("t");
+  if (fromUrl && /^\d+$/.test(fromUrl)) return fromUrl;
+  try {
+    const remembered = sessionStorage.getItem(TOURNAMENT_KEY);
+    return remembered && /^\d+$/.test(remembered) ? remembered : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Forget this tab's choice (after the tournament is removed). */
+export function forgetTournament() {
+  try {
+    sessionStorage.removeItem(TOURNAMENT_KEY);
+  } catch {
+    // Storage unavailable: nothing to forget.
+  }
+}

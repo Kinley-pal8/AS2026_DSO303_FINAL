@@ -10,7 +10,7 @@ import { teamShort } from "@/data/team-names";
 import { formatDay, formatTime } from "@/lib/format";
 import { clockMinute, isFinished, isLive, stageName, type Match } from "@/lib/tournament";
 import { confirmSignUp, currentSession, signIn, signOut, signUp, type Session } from "@/lib/live/auth";
-import { runtimeConfig, type RuntimeConfig } from "@/lib/live/config";
+import { chosenTournament, runtimeConfig, type RuntimeConfig } from "@/lib/live/config";
 import { resetLocalData, type StaffCommand } from "@/lib/live/source";
 import { Dashboard } from "./dashboard";
 import { Organizer } from "./organizer";
@@ -23,14 +23,18 @@ export default function ConsolePage() {
   const t = useTournament();
   const [config, setConfig] = useState<RuntimeConfig>({});
   const [session, setSession] = useState<Session | null>(null);
+  // The tournament this tab chose (?t=); none means "all tournaments" (the admin view).
+  const [chosen, setChosen] = useState<string | null>(null);
   const local = t.source.mode === "local";
 
   useEffect(() => {
     runtimeConfig().then(setConfig);
-    // Session lives in sessionStorage, readable only in the browser after mount.
+    // Session and the chosen tournament live in sessionStorage, readable only after mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSession(currentSession());
+    setChosen(chosenTournament());
   }, []);
+  const scoring = local || chosen !== null;
 
   return (
     <>
@@ -38,11 +42,13 @@ export default function ConsolePage() {
         <div className="mx-auto flex h-14 max-w-xl items-center gap-3 px-4 lg:h-16 lg:max-w-6xl lg:px-8">
           <div className="min-w-0 leading-tight">
             <p className="truncate font-display text-[17px] font-semibold">Staff console</p>
-            <p className="truncate text-xs text-white/70">{t.source.tournament.name}</p>
+            <p className="truncate text-xs text-white/70">{scoring ? t.source.tournament.name : "All tournaments"}</p>
           </div>
-          <Link href="/" className="ml-auto text-sm font-medium text-white/80 underline-offset-4 hover:underline">
-            Public view
-          </Link>
+          {scoring && (
+            <Link href="/" className="ml-auto text-sm font-medium text-white/80 underline-offset-4 hover:underline">
+              Public view
+            </Link>
+          )}
         </div>
       </header>
       <main className="mx-auto max-w-xl space-y-4 px-4 py-4 lg:max-w-6xl lg:px-8 lg:py-8">
@@ -68,17 +74,22 @@ export default function ConsolePage() {
         <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-4 lg:space-y-0">
           {!local && session && (
             <div className="lg:col-start-2 lg:row-start-1">
-              <Dashboard config={config} currentTournament={String(t.source.tournament.id)} />
+              <Dashboard config={config} session={session} currentTournament={chosen} />
             </div>
           )}
-          {(local || session) && (
+          {(local || session) && scoring && (
             <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
               <MatchConsole token={session?.idToken} />
             </div>
           )}
+          {!local && session && !scoring && (
+            <p className="rounded-2xl bg-card p-4 text-sm text-muted shadow-sm lg:col-start-1 lg:row-start-1">
+              Choose a tournament from the list to score its matches, or create a new one with “Run a tournament”.
+            </p>
+          )}
           {!local && session && (
             <div className="lg:col-start-2 lg:row-start-2">
-              <Organizer config={config} session={session} onSession={setSession} currentTournament={String(t.source.tournament.id)} />
+              <Organizer config={config} session={session} onSession={setSession} currentTournament={chosen ?? ""} />
             </div>
           )}
         </div>

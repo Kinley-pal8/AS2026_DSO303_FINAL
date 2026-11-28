@@ -1,5 +1,6 @@
 import { AppHeader } from "@/components/app-header";
 import { BottomNav } from "@/components/bottom-nav";
+import { HomeRedirect } from "@/components/home-redirect";
 import { IntroGate } from "@/components/intro/intro-gate";
 import { MatchSheetProvider } from "@/components/match-sheet/match-sheet";
 import { NoticeTicker } from "@/components/notice-ticker";
@@ -13,6 +14,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <>
       {/* Outside the data boundary: the intro starts at first paint while data loads underneath. */}
       <IntroGate />
+      {/* No tournament chosen (plain address): staff go to the console to pick or manage one. */}
+      <HomeRedirect />
       <TournamentData
         fallback={
           <>
