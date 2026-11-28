@@ -43,8 +43,9 @@ Not yet checked on AWS: FR5 dispute, FR7 bracket, FR8 alert emails, the dashboar
 ## Left to do, by week
 
 **Week 2 (MVP):** X-Ray SDK in both services (the daemon sidecar and
-Lambda tracing are in place); organizer screens for creating a tournament and inviting staff
-(today: API + curl); "undo last event" for scorekeepers.
+Lambda tracing are in place); "undo last event" for scorekeepers. (Organizer screens done on 29 Nov:
+`/console` → "Run a tournament" creates a football tournament, adds teams and matches, invites
+staff; `scripts/demo.sh` covers the same from a terminal.)
 
 **Week 3:** basketball screens (rules and scoring already support it; the CST screens are
 football-shaped: halves, cards); follow-a-team form on the match sheet; k6 load test script.
