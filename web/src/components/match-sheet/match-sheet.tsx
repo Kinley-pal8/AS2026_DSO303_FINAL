@@ -24,6 +24,7 @@ import { ManOfTheMatchSection } from "../man-of-the-match";
 import { Sheet } from "../sheet";
 import { useServerNow, useTournament } from "../tournament-provider";
 import { useResolvedSides } from "../use-resolved-sides";
+import { FollowTeam } from "./follow-team";
 import { MatchSheetContext } from "./context";
 import { PlayersPanel } from "./players-panel";
 import { Sponsors } from "../sponsors";
@@ -141,6 +142,7 @@ function MatchDetail({ match, onLeave }: { match: Match; onLeave: () => void }) 
       <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${tab}`} className="mt-4">
         {tab === "summary" ? <SummaryPanel match={match} /> : <PlayersPanel match={match} home={home} away={away} />}
       </div>
+      <FollowTeam home={home} away={away} />
       <Sponsors place="sheet" className="mt-6 border-t border-border pt-3" />
     </div>
   );
