@@ -100,7 +100,7 @@ export function Organizer({ config, session, onSession, currentTournament }: {
               startDate: String(f.get("start")),
               endDate: String(f.get("end")),
               format: "league",
-              sports: [{ sport: "football" }],
+              sports: [{ sport: "football", points: { win: Number(f.get("win")), draw: Number(f.get("draw")), loss: Number(f.get("loss")) } }],
             });
             // The new organizer role counts at once with a fresh token (permissions are cached per token).
             onSession(await refreshSession(config, session));
@@ -115,6 +115,12 @@ export function Organizer({ config, session, onSession, currentTournament }: {
         <div className="grid grid-cols-2 gap-2">
           <label className="text-sm text-muted">Starts<input className={FIELD} type="date" name="start" required /></label>
           <label className="text-sm text-muted">Ends<input className={FIELD} type="date" name="end" required /></label>
+        </div>
+        <p className="text-sm text-muted">Points for each result in the standings</p>
+        <div className="grid grid-cols-3 gap-2">
+          <label className="text-sm text-muted">Win<input className={FIELD} type="number" name="win" min={0} max={10} defaultValue={3} required /></label>
+          <label className="text-sm text-muted">Draw<input className={FIELD} type="number" name="draw" min={0} max={10} defaultValue={1} required /></label>
+          <label className="text-sm text-muted">Loss<input className={FIELD} type="number" name="loss" min={0} max={10} defaultValue={0} required /></label>
         </div>
         <button className={`${PRIMARY} w-full`} disabled={busy}>Create tournament</button>
       </form>
