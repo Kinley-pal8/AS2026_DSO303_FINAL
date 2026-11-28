@@ -27,7 +27,7 @@ import type { LiveSource, LiveStatus } from "@/lib/live/source";
 
 export type ConnectionState = LiveStatus;
 
-type TournamentContextValue = Snapshot & {
+export type TournamentContextValue = Snapshot & {
   teamsById: Map<number, Team>;
   matchesById: Map<number, Match>;
   playersById: Map<string, Player>;

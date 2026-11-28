@@ -32,7 +32,7 @@ function siteUrl(): URL {
 }
 
 // Share images, favicon and app icons come from the files in src/app
-// (opengraph-image.jpg, twitter-image.jpg, favicon.ico, icon.png, apple-icon.png).
+// (opengraph-image.png, twitter-image.png, icon.svg, apple-icon.png).
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: TITLE,
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#135463",
+  themeColor: "#1e293b",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

@@ -13,10 +13,17 @@ export const TABS = [
   { href: "/knockouts", label: "Knockouts", Icon: BracketIcon },
 ] as const;
 
+/** The Live tab is the root address, which needs ?t=<id> to stay in this tournament. */
+function tabHref(href: string, tournamentId: string | undefined, local: boolean): string {
+  return href === "/" && tournamentId && !local ? `/?t=${tournamentId}` : href;
+}
+
 export function BottomNav() {
   const pathname = usePathname();
   const tournament = useOptionalTournament();
   const anyLive = tournament?.matches.some(isLive) ?? false;
+  const tid = tournament ? String(tournament.source.tournament.id) : undefined;
+  const local = tournament?.source.mode === "local";
 
   return (
     <nav
@@ -29,7 +36,7 @@ export function BottomNav() {
           return (
             <li key={href}>
               <Link
-                href={href}
+                href={tabHref(href, tid, local)}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${
                   active ? "text-brand-text" : "text-muted"
@@ -61,6 +68,8 @@ export function DesktopNav() {
   const pathname = usePathname();
   const tournament = useOptionalTournament();
   const anyLive = tournament?.matches.some(isLive) ?? false;
+  const tid = tournament ? String(tournament.source.tournament.id) : undefined;
+  const local = tournament?.source.mode === "local";
   return (
     <nav aria-label="Sections" className="hidden lg:block">
       <ul className="flex items-center gap-1">
@@ -69,7 +78,7 @@ export function DesktopNav() {
           return (
             <li key={href}>
               <Link
-                href={href}
+                href={tabHref(href, tid, local)}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                   active ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"

@@ -14,8 +14,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     // No tournament chosen (the root address): the MatchDay Live home page instead.
     <PublicGate home={<HomeView />}>
-      {/* Outside the data boundary: the intro starts at first paint while data loads underneath. */}
-      <IntroGate />
       <TournamentData
         fallback={
           <>
@@ -27,6 +25,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </>
         }
       >
+        {/* Inside the data boundary: the intro needs to know the tournament (CST only). */}
+        <IntroGate />
         {/* Tapping any match opens its detail sheet. */}
         <MatchSheetProvider>
           <AppHeader />

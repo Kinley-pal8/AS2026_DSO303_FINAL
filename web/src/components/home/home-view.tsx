@@ -5,7 +5,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import banner from "@/assets/banner-wide.webp";
-import { JubileeLogo } from "@/components/jubilee-logo";
+import { MatchdayLogo } from "@/components/matchday-logo";
 import { runtimeConfig } from "@/lib/live/config";
 
 type Tournament = { id: number; name: string; start_date: string | null; end_date: string | null; sports: string[] | null };
@@ -71,7 +71,7 @@ export function HomeView() {
     <div className="min-h-dvh bg-bg">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-brand text-white">
         <div className={`${WRAP} flex h-16 items-center gap-3`}>
-          <JubileeLogo size={38} />
+          <MatchdayLogo size={38} />
           <p className="font-display text-lg font-semibold">MatchDay Live</p>
           <nav aria-label="Main" className="ml-auto flex items-center gap-1 sm:gap-2">
             <a href="#tournaments" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white sm:block">Tournaments</a>
@@ -165,7 +165,12 @@ export function HomeView() {
                   <li key={t.id}>
                     <a href={`/?t=${t.id}`} className="group block overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border/60 transition hover:-translate-y-0.5 hover:shadow-md">
                       <div className="relative aspect-[1990/750] bg-border">
-                        <Image src={banner} alt="" fill sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="object-cover" placeholder="blur" />
+                        {/* The CST artwork belongs to CST tournaments; others get a MatchDay cover. */}
+                        {/^CST Silver Jubilee/i.test(t.name) ? (
+                          <Image src={banner} alt="" fill sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="object-cover" placeholder="blur" />
+                        ) : (
+                          <Cover name={t.name} id={t.id} />
+                        )}
                         <span className={`absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold ${s.tone}`}>{s.label}</span>
                       </div>
                       <div className="p-4">
@@ -215,6 +220,25 @@ export function HomeView() {
           <a href="/console/" className="font-semibold text-brand-text">Staff sign in</a>
         </div>
       </footer>
+    </div>
+  );
+}
+
+/** A generated cover: a gradient picked from the id, the tournament's initials and the sport. */
+function Cover({ name, id }: { name: string; id: number }) {
+  const gradients = [
+    "from-brand via-[#1e3a8a] to-[#1d4ed8]",
+    "from-[#1e293b] via-[#7c2d12] to-[#f97316]",
+    "from-[#0f172a] via-[#155e75] to-[#0891b2]",
+    "from-[#1e293b] via-[#4c1d95] to-[#7c3aed]",
+  ];
+  const initials = name.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+  return (
+    <div aria-hidden="true" className={`absolute inset-0 overflow-hidden bg-gradient-to-br ${gradients[id % gradients.length]}`}>
+      <span className="absolute -top-10 -right-8 size-32 rounded-full border-[8px] border-white/10" />
+      <span className="absolute top-0 left-0 h-1 w-full bg-accent" />
+      <span className="absolute bottom-3 left-4 font-display text-5xl font-bold text-white/90">{initials}</span>
+      <span className="absolute right-4 bottom-4 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white">Football</span>
     </div>
   );
 }

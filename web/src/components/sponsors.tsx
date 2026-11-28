@@ -1,5 +1,8 @@
+"use client";
+
 import { SPONSOR_SIZES } from "@/data/sponsor-sizes";
 import { SPONSORS } from "@/data/sponsors";
+import { useIsCst } from "./use-tournament-title";
 
 /**
  * Logo area in CSS px² per place. Logos are balanced by area, not height: a very wide logo
@@ -14,8 +17,10 @@ const MAX_HEIGHT = { banner: 26, footer: 30, sheet: 22 } as const;
  * and decoded off the main thread, with their size reserved: they never move or delay the scores.
  */
 export function Sponsors({ place, className = "" }: { place: keyof typeof AREA; className?: string }) {
+  // The sponsors belong to the CST tournament only.
+  const cst = useIsCst();
   const sponsors = [...SPONSORS].sort((a, b) => a.order - b.order).filter((s) => SPONSOR_SIZES[s.file]);
-  if (!sponsors.length) return null;
+  if (!cst || !sponsors.length) return null;
   return (
     // The banner has one slim row (label inline); elsewhere the label sits above the logos.
     <section aria-label="Sponsors" className={`flex flex-wrap items-center justify-center ${place === "banner" ? "gap-x-4" : "gap-x-6 gap-y-2"} ${className}`}>
@@ -46,6 +51,7 @@ export function Sponsors({ place, className = "" }: { place: keyof typeof AREA; 
 
 /** The sponsors at the foot of a page (Matches, Groups, Knockouts): logos on a white strip. */
 export function SponsorsFooter() {
+  if (!useIsCst()) return null;
   return (
     <footer className="mt-8 rounded-2xl bg-card px-4 pt-3 pb-4 ring-1 ring-border/60">
       <Sponsors place="footer" />

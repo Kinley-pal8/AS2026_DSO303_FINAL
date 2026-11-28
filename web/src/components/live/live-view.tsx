@@ -9,6 +9,8 @@ import { useServerNow, useTournament } from "../tournament-provider";
 import { useResolvedSides } from "../use-resolved-sides";
 import { IntroLiveSignal } from "../intro/intro-gate";
 import { BannerHero } from "./live-banner";
+import { GenericBanner } from "./generic-banner";
+import { useIsCst } from "../use-tournament-title";
 import { LiveHero } from "./live-hero";
 import { NextMatchHero } from "./next-match-hero";
 import { NextLine } from "./next-line";
@@ -17,6 +19,7 @@ const UP_NEXT_COUNT = 3;
 
 export function LiveView() {
   const { matches, resultHolds } = useTournament();
+  const cst = useIsCst();
   // While a result may be held (a match finished within the last hour), tick every second so the switch
   // to the next match happens at the same moment on every screen; otherwise once a minute is enough.
   const minute = useServerNow(60_000);
@@ -53,7 +56,7 @@ export function LiveView() {
       {/* Banner and hero card read as one block. The banner stays the same when a match is live. */}
       {/* Laptops: banner and match on the left (kept in view), lists on the right. */}
       <div className="space-y-3 lg:sticky lg:top-6 lg:col-span-7">
-        <BannerHero />
+        {cst ? <BannerHero /> : <GenericBanner />}
         {hero ? (
           <>
             <LiveHero match={hero} />

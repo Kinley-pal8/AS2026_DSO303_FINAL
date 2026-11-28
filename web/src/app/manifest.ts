@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Live scores, group tables and knockouts",
     start_url: "/",
     display: "standalone",
-    background_color: "#f3f5f7",
-    theme_color: "#135463",
+    background_color: "#f5f7fa",
+    theme_color: "#1e293b",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

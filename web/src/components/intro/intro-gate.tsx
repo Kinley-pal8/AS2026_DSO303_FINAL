@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore, type ComponentType } from "react";
+import { useIsCst } from "../use-tournament-title";
 
 const KEY = "cst-intro-seen";
 // Set once the intro has played in this tab, so client-side navigation back to Live
@@ -58,12 +59,14 @@ type IntroComponent = ComponentType<{ onDone: () => void; live: boolean; ready: 
  *  - A live match skips it, or cuts it short if the intro had already started.
  */
 export function IntroGate() {
+  // The Silver Jubilee intro belongs to the CST tournament only.
+  const cst = useIsCst();
   const onLive = usePathname() === "/";
   const seen = useSyncExternalStore(noSubscribe, readSeen, () => false);
   const live = useSyncExternalStore(subscribeLive, () => liveNow, () => null);
   const [Intro, setIntro] = useState<IntroComponent | null>(null);
   const [finished, setFinished] = useState(false);
-  const wanted = onLive && !seen && !finished;
+  const wanted = cst && onLive && !seen && !finished;
 
   // Stable, so the intro's own timer isn't restarted by re-renders.
   const handleDone = useCallback(() => {

@@ -45,7 +45,7 @@ export default function ConsolePage() {
             <p className="truncate text-xs text-white/70">{scoring ? t.source.tournament.name : "All tournaments"}</p>
           </div>
           {scoring && (
-            <Link href="/" className="ml-auto text-sm font-medium text-white/80 underline-offset-4 hover:underline">
+            <Link href={local || !chosen ? "/" : `/?t=${chosen}`} className="ml-auto text-sm font-medium text-white/80 underline-offset-4 hover:underline">
               Public view
             </Link>
           )}
