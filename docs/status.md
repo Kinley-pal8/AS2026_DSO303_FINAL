@@ -56,7 +56,7 @@ Lambda tracing are in place); "undo last event" for scorekeepers. (Organizer scr
 staff; `scripts/demo.sh` covers the same from a terminal.)
 
 **Week 3:** basketball screens (rules and scoring already support it; the CST screens are
-football-shaped: halves, cards); follow-a-team form on the match sheet; k6 load test script.
+football-shaped: halves, cards); k6 load test script. (Follow-a-team form on the match details panel done on 29 Nov.)
 
 **Week 4:** task-stop resilience demo, dashboard tuning, report diagrams, Pricing Calculator
 estimate, `useLabRole` if the account needs it.
