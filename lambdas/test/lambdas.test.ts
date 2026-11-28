@@ -27,6 +27,10 @@ test("notifier: reminder 15 minutes before kick-off, none for a past match", () 
   assert.equal(reminderExpression("2026-10-19T18:00:00+06:00", Date.parse("2026-10-19T09:00:00Z")), "at(2026-10-19T11:45:00)");
   assert.equal(reminderExpression("2026-10-19T10:05:00Z", now), null);
   assert.match(resultText({ tournamentId: 1, matchId: 2, number: 60, homeScore: 1, awayScore: 1, homePens: 5, awayPens: 4 }), /1–1 \(5–4 on penalties\)/);
+  assert.equal(
+    resultText({ tournamentId: 1, matchId: 2, homeScore: 2, awayScore: 0 }, { home: "Hill Eagles", away: "River Otters" }),
+    "Final result, Hill Eagles 2–0 River Otters. Confirmed by the match official.",
+  );
 });
 
 const row = (o: Partial<StateRow>): StateRow => ({

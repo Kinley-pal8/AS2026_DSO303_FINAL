@@ -6,11 +6,39 @@
 //  ResultDisputed    → alert to tournament staff.
 import { ConflictException, CreateScheduleCommand, SchedulerClient } from "@aws-sdk/client-scheduler";
 import { PublishCommand, SNSClient } from "@aws-sdk/client-sns";
+import { GetParameterCommand, SSMClient } from "@aws-sdk/client-ssm";
 import type { EventBridgeEvent } from "aws-lambda";
 import { BUS, log, metric } from "@matchday/platform";
 
 const sns = new SNSClient({});
 const scheduler = new SchedulerClient({});
+const ssm = new SSMClient({});
+
+export interface TeamNames { home: string; away: string }
+
+/**
+ * Team names for the email, from the public Fixtures API. The API stack stores its URL in SSM
+ * (it is deployed after this stack). Returns null when the API is down or not deployed, and the
+ * email then uses match numbers, so an alert is never lost over a name.
+ */
+async function teamNames(d: MatchDetail): Promise<TeamNames | null> {
+  try {
+    const name = process.env.API_URL_PARAMETER;
+    if (!name || d.homeTeamId == null || d.awayTeamId == null) return null;
+    const api = (await ssm.send(new GetParameterCommand({ Name: name }))).Parameter?.Value;
+    if (!api) return null;
+    const res = await fetch(`${api.replace(/\/?$/, "/")}tournaments/${d.tournamentId}/snapshot`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return null;
+    const teams = ((await res.json()) as { snapshot?: { teams?: { id: number | string; name: string }[] } }).snapshot?.teams ?? [];
+    const find = (id: string | number) => teams.find((t) => String(t.id) === String(id))?.name;
+    const home = find(d.homeTeamId);
+    const away = find(d.awayTeamId);
+    return home && away ? { home, away } : null;
+  } catch (err) {
+    log("warn", "team names unavailable", { error: (err as Error).message });
+    return null;
+  }
+}
 export const REMINDER_MINUTES = 15;
 
 interface MatchDetail {
@@ -34,9 +62,16 @@ export function reminderExpression(kickoffAt: string, now = Date.now()): string 
   return `at(${new Date(at).toISOString().slice(0, 19)})`;
 }
 
-export function resultText(d: MatchDetail): string {
+/** "Hill Eagles 2–0 River Otters", or "match 12: 2–0" without names. */
+export function scoreLine(d: MatchDetail, names?: TeamNames | null): string {
   const pens = d.homePens != null && d.awayPens != null ? ` (${d.homePens}–${d.awayPens} on penalties)` : "";
-  return `Final result, match ${d.number ?? d.matchId}: ${d.homeScore}–${d.awayScore}${pens}. Confirmed by the match official.`;
+  return names
+    ? `${names.home} ${d.homeScore}–${d.awayScore} ${names.away}${pens}`
+    : `match ${d.number ?? d.matchId}: ${d.homeScore}–${d.awayScore}${pens}`;
+}
+
+export function resultText(d: MatchDetail, names?: TeamNames | null): string {
+  return `Final result, ${scoreLine(d, names)}. Confirmed by the match official.`;
 }
 
 async function toFollowers(d: MatchDetail, subject: string, message: string) {
@@ -81,14 +116,19 @@ export async function handler(event: EventBridgeEvent<string, MatchDetail>) {
       }
       return { scheduled: expression };
     }
-    case BUS.types.matchStartingSoon:
-      await toFollowers(d, `Kick-off in ${REMINDER_MINUTES} minutes`, `Match ${d.number ?? d.matchId} starts in ${REMINDER_MINUTES} minutes. Follow it live on MatchDay Live.`);
+    case BUS.types.matchStartingSoon: {
+      const names = await teamNames(d);
+      const match = names ? `${names.home} v ${names.away}` : `Match ${d.number ?? d.matchId}`;
+      await toFollowers(d, `${match}: kick-off in ${REMINDER_MINUTES} minutes`, `${match} starts in ${REMINDER_MINUTES} minutes. Follow it live on MatchDay Live.`);
       metric("RemindersSent", 1);
       return { sent: "reminder" };
-    case BUS.types.resultConfirmed:
-      await toFollowers(d, "Result confirmed", resultText(d));
+    }
+    case BUS.types.resultConfirmed: {
+      const names = await teamNames(d);
+      await toFollowers(d, names ? `Result: ${scoreLine(d, names)}` : "Result confirmed", resultText(d, names));
       metric("ResultAlertsSent", 1);
       return { sent: "result" };
+    }
     case BUS.types.resultDisputed:
       await sns.send(
         new PublishCommand({

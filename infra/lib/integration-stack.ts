@@ -27,6 +27,9 @@ export interface IntegrationStackProps extends StackProps {
 }
 
 /** A Lambda from lambdas/src, bundled with esbuild, traced with X-Ray, logs kept 14 days. */
+/** SSM parameter holding the REST API URL (written by the Api stack, read by the Notifier). */
+export const API_URL_PARAMETER = "/matchday/api-url";
+
 export function nodeFunction(scope: Construct, id: string, entry: string, props: Partial<nodejs.NodejsFunctionProps> = {}) {
   return new nodejs.NodejsFunction(scope, id, {
     entry: path.join(REPO_ROOT, "lambdas", "src", entry),
@@ -186,8 +189,10 @@ export class IntegrationStack extends Stack {
         EVENT_BUS_ARN: this.bus.eventBusArn,
         SCHEDULER_ROLE_ARN: schedulerRole.roleArn,
         SCHEDULE_GROUP: scheduleGroup.name!,
+        API_URL_PARAMETER,
       },
     });
+    notifier.addToRolePolicy(new iam.PolicyStatement({ actions: ["ssm:GetParameter"], resources: [`arn:${this.partition}:ssm:${this.region}:${this.account}:parameter${API_URL_PARAMETER}`] }));
     this.alertsTopic.grantPublish(notifier);
     this.staffTopic.grantPublish(notifier);
     notifier.addToRolePolicy(new iam.PolicyStatement({ actions: ["scheduler:CreateSchedule"], resources: [`arn:${this.partition}:scheduler:${this.region}:${this.account}:schedule/${scheduleGroup.name}/*`] }));

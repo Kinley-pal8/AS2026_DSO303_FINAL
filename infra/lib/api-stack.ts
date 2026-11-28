@@ -10,9 +10,10 @@ import * as elbv2 from "aws-cdk-lib/aws-elasticloadbalancingv2";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as logs from "aws-cdk-lib/aws-logs";
 import * as wafv2 from "aws-cdk-lib/aws-wafv2";
+import * as ssm from "aws-cdk-lib/aws-ssm";
 import { Construct } from "constructs";
 import type { DataStack } from "./data-stack";
-import { nodeFunction, type IntegrationStack } from "./integration-stack";
+import { API_URL_PARAMETER, nodeFunction, type IntegrationStack } from "./integration-stack";
 
 export interface ApiStackProps extends StackProps {
   vpc: ec2.IVpc;
@@ -276,5 +277,7 @@ export class ApiStack extends Stack {
     new wafv2.CfnWebACLAssociation(this, "ApiWafAssociation", { webAclArn: waf.attrArn, resourceArn: this.api.deploymentStage.stageArn });
 
     new CfnOutput(this, "ApiUrl", { value: this.api.url });
+    // The Notifier (Integration stack, deployed earlier) reads this to put team names in emails.
+    new ssm.StringParameter(this, "ApiUrlParameter", { parameterName: API_URL_PARAMETER, stringValue: this.api.url });
   }
 }
