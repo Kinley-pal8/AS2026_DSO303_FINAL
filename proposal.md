@@ -15,7 +15,7 @@ Oct 1, 2026 · revised Nov 28, 2026
 
 ## Executive summary
 
-MatchDay Live is a cloud-native AWS platform that lets any organizer run a football or basketball tournament with live scores, verified results and automatic standings, built by a group of 4 in 4 weeks for under USD 20.
+MatchDay Live is a cloud-native AWS platform that lets any organizer run a sports tournament, starting with football and designed to add other sports such as basketball, with live scores, verified results and automatic standings, built by a group of 4 in 4 weeks for under USD 20.
 
 **The problem.** Local tournaments, from college sports weeks to club cups, still track scores on whiteboards and in group chats. Fans away from the venue cannot follow matches, and results are often disputed.
 
@@ -357,7 +357,7 @@ The trimmed stack costs roughly USD 0.14 per hour while running (USD 0.29 with E
 - Use Fargate Spot for both ECS services in non-production, with one on-demand task each as a base.
 - Run the Scoring Service on Fargate instead of EKS: no control plane or idle nodes to pay for.
 - Use free gateway endpoints for S3 and DynamoDB to reduce NAT gateway data charges.
-- Set an AWS Budgets alert at USD 5, 10 and 20, and tag every resource with `project=matchday` so Cost Explorer can break costs down per service.
+- Set an AWS Budgets alert (`matchday-limit`, USD 20 a month, measured before credits) that emails the team at USD 5, 10, 15 and 20 and when the forecast passes USD 20, and tag every resource with `project=matchday` so Cost Explorer can break costs down per service.
 - Production story for the report: in a real deployment, capacity follows the number of live tournaments: it scales up on busy match days and to near zero when no tournament is running, which is the core cost argument for cloud-native design. Many organizers sharing one platform also costs far less than each running their own servers.
 
 **Account constraints.** The build was planned for an AWS Academy Learner Lab account; it was deployed to an AWS free-plan account paid from promotional credits, with a USD 20 budget alert. Its limits are covered in the risks table under Feasibility.
@@ -378,7 +378,7 @@ The project needs about 170 hours of team time, free tools, and under USD 20 of 
 
 | Item | Used for | Cost |
 | --- | --- | --- |
-| AWS account (Learner Lab or student account) | All cloud resources | Under USD 20 (see cost estimate) |
+| AWS account (free plan, paid from promotional credits; Learner Lab was the original plan) | All cloud resources | Under USD 20 (see cost estimate) |
 | GitHub | Source control, project board, CodePipeline source | Free |
 | AWS CLI, AWS CDK, Docker | Building and deploying | Free |
 | VS Code | Development | Free |
