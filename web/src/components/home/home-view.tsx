@@ -15,17 +15,24 @@ const WRAP = "mx-auto max-w-6xl px-4 lg:px-8";
 
 const AUDIENCES = [
   { title: "Organizers", text: "Create a tournament, add teams and fixtures, set the points, and invite your staff.", href: "/console/?create=1", cta: "Create a tournament" },
-  { title: "Scorekeepers and officials", text: "Record goals and cards from a phone at the pitch. An official approves every result.", href: "/console/", cta: "Staff sign in" },
+  { title: "Scorekeepers and officials", text: "Record every score from a phone at the venue. An official approves each result before it counts.", href: "/console/", cta: "Staff sign in" },
   { title: "Fans", text: "Follow every match live, check the tables and the bracket, and get result emails for your team.", href: "#tournaments", cta: "Find a tournament" },
 ];
 
+const SPORTS = [
+  { name: "Football", ready: true },
+  { name: "Basketball", ready: false },
+  { name: "Volleyball", ready: false },
+  { name: "Futsal", ready: false },
+];
+
 const FEATURES = [
-  { title: "Live scores", text: "A goal shows on every screen within seconds, without refreshing." },
+  { title: "Live scores", text: "Every score shows on every screen within seconds, without refreshing." },
   { title: "Verified results", text: "Only results an official approves count. Disputed ones wait." },
   { title: "Automatic standings", text: "Points, goal difference and form update the moment a result is confirmed." },
   { title: "Knockout brackets", text: "Group winners and match winners move into the next round by themselves." },
   { title: "Team alerts", text: "Fans follow a team and get an email when its result is confirmed." },
-  { title: "Any device", text: "One link per tournament, on phones at the pitch or laptops at the desk." },
+  { title: "Any sport, any device", text: "Each sport brings its own rules. One link per tournament, on phones and laptops alike." },
 ];
 
 function status(t: Tournament, today: string): { label: string; tone: string } {
@@ -80,10 +87,17 @@ export function HomeView() {
         <section className="bg-brand pb-14 text-white lg:pb-20">
           <div className={`${WRAP} grid items-center gap-10 pt-10 lg:grid-cols-2 lg:pt-16`}>
             <div>
-              <h1 className="font-display text-4xl leading-[1.05] font-bold text-balance sm:text-5xl lg:text-6xl">Every goal, live. Every result, verified.</h1>
+              <h1 className="font-display text-4xl leading-[1.05] font-bold text-balance sm:text-5xl lg:text-6xl">Every score, live. Every result, verified.</h1>
               <p className="mt-5 max-w-xl text-lg text-white/80">
-                Run a football tournament where fans follow scores as they happen, officials approve each result, and the tables and bracket keep themselves up to date.
+                Run a sports tournament where fans follow scores as they happen, officials approve each result, and the tables and brackets keep themselves up to date.
               </p>
+              <ul aria-label="Sports" className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
+                {SPORTS.map((sp) => (
+                  <li key={sp.name} className={`rounded-full px-3 py-1 ${sp.ready ? "bg-accent text-white" : "bg-white/10 text-white/70 ring-1 ring-white/20"}`}>
+                    {sp.name}{sp.ready ? "" : " · soon"}
+                  </li>
+                ))}
+              </ul>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="/console/?create=1" className="inline-flex h-12 items-center justify-center rounded-xl bg-white px-5 font-semibold text-brand-text shadow-sm transition hover:bg-white/90 active:scale-[0.98]">
                   Create a tournament
@@ -97,7 +111,7 @@ export function HomeView() {
             <div aria-hidden="true" className="mx-auto w-full max-w-md rotate-1 rounded-3xl bg-white/10 p-3 ring-1 ring-white/20 lg:max-w-lg">
               <div className="rounded-2xl bg-card p-5 text-text shadow-2xl">
                 <div className="flex items-center justify-between text-xs font-semibold text-muted">
-                  <span>Group A · match 7</span>
+                  <span>Football · Group A · match 7</span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-live px-2.5 py-1 text-white">
                     <span className="size-2 animate-pulse rounded-full bg-white" /> Live 63&apos;
                   </span>
@@ -149,14 +163,14 @@ export function HomeView() {
                 const s = status(t, today);
                 return (
                   <li key={t.id}>
-                    <a href={list.length === 1 && t.id === 1 && !t.start_date ? "/" : `/?t=${t.id}`} className="group block overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border/60 transition hover:-translate-y-0.5 hover:shadow-md">
+                    <a href={`/?t=${t.id}`} className="group block overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border/60 transition hover:-translate-y-0.5 hover:shadow-md">
                       <div className="relative aspect-[1990/750] bg-border">
                         <Image src={banner} alt="" fill sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="object-cover" placeholder="blur" />
                         <span className={`absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold ${s.tone}`}>{s.label}</span>
                       </div>
                       <div className="p-4">
                         <p className="font-display text-lg leading-snug font-semibold group-hover:text-brand-text">{t.name}</p>
-                        <p className="mt-1 text-sm text-muted">{[dates(t), (t.sports ?? []).join(", ")].filter(Boolean).join(" · ")}</p>
+                        <p className="mt-1 text-sm text-muted">{[dates(t), (t.sports ?? []).map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(", ")].filter(Boolean).join(" · ")}</p>
                         <p className="mt-3 text-sm font-semibold text-brand-text">Follow live →</p>
                       </div>
                     </a>
@@ -171,7 +185,7 @@ export function HomeView() {
         <section id="features" className="scroll-mt-20 bg-card py-16">
           <div className={WRAP}>
             <h2 className="font-display text-3xl font-bold">Built for match day</h2>
-            <p className="mt-1 text-muted">Everything a local tournament needs, from the first kick-off to the final.</p>
+            <p className="mt-1 text-muted">Everything a local tournament needs, from the opening match to the final.</p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f) => (
                 <li key={f.title} className="rounded-2xl bg-bg p-6 ring-1 ring-border/60">

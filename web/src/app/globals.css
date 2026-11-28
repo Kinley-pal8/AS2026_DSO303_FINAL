@@ -3,19 +3,19 @@
 /* Palette (light mode). Dark mode redefines these variables only (see [data-theme="dark"] below).
    Contrast is checked with scripts/check-contrast.py: every text pair meets WCAG AA. */
 :root {
-  --bg: #f3f5f7;
+  --bg: #f5f7fa;
   --card: #ffffff;
-  --text: #1b2230;
-  --muted: #5e6878;
-  --border: #dce1e7;
-  /* Brand: deep teal from the foundation-day banner. Fills (header, active tab, buttons) and text. */
-  --brand: #135463;
-  --brand-text: #135463; /* links and headings; lighter in dark mode, where --brand stays a fill */
-  /* Accent: banner blue-grey. Borders, dividers and decoration only, never text. */
-  --accent: #8aa9b1;
-  --accent-text: #56696e; /* the accent's tone where text needs it (AA on card and bg) */
-  /* Live: the college teal, as a lit LED sign with white text. */
-  --live: #135463;
+  --text: #0f172a;
+  --muted: #556070;
+  --border: #dde3ea;
+  /* Brand: MatchDay Live navy (sport-neutral). Fills (header, active tab, buttons); blue for text. */
+  --brand: #1e293b;
+  --brand-text: #1d4ed8; /* links and headings; lighter in dark mode, where --brand stays a fill */
+  /* Accent: energetic orange. Borders, dividers and decoration only, never text. */
+  --accent: #f97316;
+  --accent-text: #c2410c; /* the accent's tone where text needs it (AA on card and bg) */
+  /* Live: a red that stands apart from the brand, as a lit sign with white text. */
+  --live: #e11d48;
   --live-text: #ffffff;
   --win: #2e7a4c;
   --win-text: #2e7a4c; /* green as text (Qualify); lighter in dark mode */

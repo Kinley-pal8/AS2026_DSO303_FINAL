@@ -13,8 +13,12 @@ export function AppHeader() {
           <JubileeLogo size={40} introTarget />
           <HeaderTitle />
         </Link>
-        <div className="ml-auto flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-3 lg:gap-4">
           <DesktopNav />
+          {/* Back to the MatchDay Live home page, which lists every tournament. A full load on purpose:
+              the layout decides between home and tournament when the page loads. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/?all=1" className="hidden text-xs font-semibold whitespace-nowrap text-white/80 hover:text-white sm:block lg:text-sm">All tournaments</a>
           <ConnectionPill />
         </div>
       </div>

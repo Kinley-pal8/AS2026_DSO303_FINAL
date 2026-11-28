@@ -106,7 +106,7 @@ export function Organizer({ config, session, onSession, currentTournament }: {
               startDate: String(f.get("start")),
               endDate: String(f.get("end")),
               format: "league",
-              sports: [{ sport: "football", points: { win: Number(f.get("win")), draw: Number(f.get("draw")), loss: Number(f.get("loss")) } }],
+              sports: [{ sport: String(f.get("sport") ?? "football"), points: { win: Number(f.get("win")), draw: Number(f.get("draw")), loss: Number(f.get("loss")) } }],
             });
             // The new organizer role counts at once with a fresh token (permissions are cached per token).
             onSession(await refreshSession(config, session));
@@ -119,8 +119,16 @@ export function Organizer({ config, session, onSession, currentTournament }: {
           });
         }}
       >
-        <p className="font-semibold">1. Create a football tournament</p>
+        <p className="font-semibold">1. Create a tournament</p>
         <input className={FIELD} name="name" placeholder="Name, for example Inter-college Cup" required maxLength={120} />
+        <label className="block text-sm text-muted">
+          Sport
+          <select className={FIELD} name="sport" defaultValue="football">
+            <option value="football">Football</option>
+            <option value="basketball" disabled>Basketball (coming soon)</option>
+            <option value="volleyball" disabled>Volleyball (coming soon)</option>
+          </select>
+        </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="text-sm text-muted">Starts<input className={FIELD} type="date" name="start" required /></label>
           <label className="text-sm text-muted">Ends<input className={FIELD} type="date" name="end" required /></label>
