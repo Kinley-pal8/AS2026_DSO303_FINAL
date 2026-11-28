@@ -34,7 +34,8 @@ All 9 stacks deploy to the group's free-plan account (us-east-1). Smoke test on 
 | FR8 result email to a team's follower, with team names | Pass |
 | Organizer page: create a tournament, teams, matches, invite staff | Pass |
 | Organizers edit (name, dates, points before matches) and remove their tournaments; others get 403 | Pass |
-| Home page `/home` lists every tournament; the plain address opens it; laptop layout | Pass |
+| Home page at `/` lists every tournament; laptop layout; MatchDay Live branding outside CST | Pass |
+| Organizer: groups for teams, stages for matches (semi-finals, final); knockouts page shows them | Pass |
 
 Fixes the first deploy needed: CodeDeploy is not offered on the free plan (Fixtures now uses ECS
 rolling deploys with rollback); API Gateway needed its account CloudWatch Logs role; CloudFront
