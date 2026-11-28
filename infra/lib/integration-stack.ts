@@ -132,7 +132,8 @@ export class IntegrationStack extends Stack {
           }
           export function response(ctx) {
             if (ctx.error) util.error(ctx.error.message, ctx.error.type);
-            return { items: JSON.stringify(ctx.result.items), nextToken: ctx.result.nextToken };
+            // AWSJSON: AppSync serialises the array once; stringifying here would encode it twice.
+            return { items: ctx.result.items, nextToken: ctx.result.nextToken };
           }
         `),
       });
