@@ -24,8 +24,10 @@ export function Organizer({ config, session, onSession, currentTournament }: {
   const api = (config.apiUrl ?? "").replace(/\/?$/, "/");
   // Rendered only after sign-in (in the browser), so reading the address here is safe.
   // ?setup=1 means "just created": open this section on the new tournament.
-  const justCreated = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("setup");
-  const [open, setOpen] = useState(justCreated);
+  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const justCreated = params?.has("setup") ?? false;
+  // ?create=1 comes from the home page's "Create a tournament".
+  const [open, setOpen] = useState(justCreated || (params?.has("create") ?? false));
   // Start empty: the tournament the console happens to show may belong to someone else.
   const [tid, setTid] = useState(justCreated ? currentTournament : "");
   const [teams, setTeams] = useState<Team[]>([]);

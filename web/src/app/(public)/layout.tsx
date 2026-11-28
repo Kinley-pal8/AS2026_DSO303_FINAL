@@ -14,7 +14,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <>
       {/* Outside the data boundary: the intro starts at first paint while data loads underneath. */}
       <IntroGate />
-      {/* No tournament chosen (plain address): staff go to the console to pick or manage one. */}
+      {/* No tournament chosen (plain address): go to the home page, which lists them all. */}
       <HomeRedirect />
       <TournamentData
         fallback={
