@@ -102,7 +102,8 @@ export class ApiStack extends Stack {
         accessLogFormat: apigw.AccessLogFormat.jsonWithStandardFields(),
       },
       defaultCorsPreflightOptions: { allowOrigins: apigw.Cors.ALL_ORIGINS, allowHeaders: ["Authorization", "Content-Type"] },
-      cloudWatchRole: false,
+      // New accounts have no API Gateway logging role; this creates it once (kept when the stack is destroyed).
+      cloudWatchRole: true,
     });
 
     // Errors from API Gateway itself (401 from the authorizer, 400 from validation) carry CORS headers too.
