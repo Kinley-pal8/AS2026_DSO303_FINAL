@@ -13,6 +13,8 @@ in that tournament (Membership table) and API Gateway caches the decision for 5 
 | POST | `/tournaments` | signed in | `{ name, startDate, endDate, format, sports: [{ sport, points? }] }`; caller becomes organizer (FR1) |
 | POST | `/tournaments/import` | signed in | A seed file like `data/cst-2026.json` |
 | GET | `/tournaments/{tid}` | anyone | Tournament and points rules |
+| PATCH | `/tournaments/{tid}` | organizer | `{ name?, startDate?, endDate?, points?: { win, draw, loss } }`; points only while the tournament has no matches (409 after) |
+| DELETE | `/tournaments/{tid}` | organizer | Removes the tournament with its teams, matches, staff and followers; cancels followers' email subscriptions first |
 | GET | `/tournaments/{tid}/snapshot` | anyone | Teams, fixtures, players in the web app's shape |
 | POST | `/tournaments/{tid}/members` | organizer | `{ email \| userId, role: scorekeeper \| official \| organizer }` (FR11) |
 | POST | `/tournaments/{tid}/teams` | organizer | `{ sport, code, name, group? }` |
