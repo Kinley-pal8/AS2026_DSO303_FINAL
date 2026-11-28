@@ -111,7 +111,7 @@ export function MatchesView({ options = PUBLIC_OPTIONS }: { options?: MatchesVie
   const resultsIn = live.length + played.filter(isFinished).length;
 
   return (
-    <div>
+    <div className="lg:mx-auto lg:max-w-3xl">
       <header className="px-1">{options.heading}</header>
 
       <TeamSearch

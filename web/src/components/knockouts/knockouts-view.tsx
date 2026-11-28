@@ -25,7 +25,7 @@ export function KnockoutsView() {
   const champion = championId != null ? teamsById.get(championId) : undefined;
 
   return (
-    <div>
+    <div className="lg:mx-auto lg:max-w-4xl">
       <header className="px-1">
         <h1 className="font-display text-[28px] leading-tight font-bold">Knockouts</h1>
         <p className="text-sm text-muted">Single elimination. Level at full time goes to penalties.</p>

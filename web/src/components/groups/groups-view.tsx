@@ -72,7 +72,7 @@ export function GroupsView() {
         </ul>
       </nav>
 
-      <div className="mt-4 space-y-4">
+      <div className="mt-4 space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
         {GROUP_CODES.map((g) => (
           <GroupCard key={g} standings={standings[g]} />
         ))}

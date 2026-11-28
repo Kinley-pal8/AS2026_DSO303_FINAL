@@ -8,7 +8,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
   return (
     <TournamentData
       fallback={
-        <main className="mx-auto max-w-xl px-4 pt-6">
+        <main className="mx-auto max-w-xl px-4 pt-6 lg:max-w-6xl lg:px-8">
           <ListSkeleton />
         </main>
       }

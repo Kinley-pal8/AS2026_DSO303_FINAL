@@ -6,7 +6,7 @@ import { NoticeTicker } from "@/components/notice-ticker";
 import { PageSkeleton } from "@/components/skeletons";
 import { TournamentData } from "@/components/tournament-data";
 
-const MAIN = "mx-auto max-w-xl px-4 pt-4 pb-[calc(var(--nav-height)+env(safe-area-inset-bottom)+1.5rem)]";
+const MAIN = "mx-auto max-w-xl px-4 pt-4 pb-[calc(var(--nav-height)+env(safe-area-inset-bottom)+1.5rem)] lg:max-w-6xl lg:px-8 lg:pt-8 lg:pb-12";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (

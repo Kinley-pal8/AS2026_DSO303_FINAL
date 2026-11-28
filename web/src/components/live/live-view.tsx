@@ -45,13 +45,14 @@ export function LiveView() {
   const upNext = scheduled.slice(next ? 1 : 0, (next ? 1 : 0) + UP_NEXT_COUNT);
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-7 lg:grid lg:grid-cols-12 lg:items-start lg:gap-8 lg:space-y-0">
       <h1 className="sr-only">Live</h1>
       {/* Lets the intro (in the layout) skip or cut short when a match is live. */}
       <IntroLiveSignal live={live.length > 0} />
 
       {/* Banner and hero card read as one block. The banner stays the same when a match is live. */}
-      <div className="space-y-3">
+      {/* Laptops: banner and match on the left (kept in view), lists on the right. */}
+      <div className="space-y-3 lg:sticky lg:top-6 lg:col-span-7">
         <BannerHero />
         {hero ? (
           <>
@@ -66,6 +67,7 @@ export function LiveView() {
         )}
       </div>
 
+      <div className="space-y-7 lg:col-span-5">
       {otherLive.length > 0 && (
         <Section title="Also live">
           {otherLive.map((m) => (
@@ -101,6 +103,7 @@ export function LiveView() {
           <ChevronIcon className="size-4 -rotate-90" />
         </Link>
       )}
+      </div>
     </div>
   );
 }

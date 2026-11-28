@@ -43,6 +43,13 @@
   --ticker-height: 34px;
 }
 
+/* Laptops and wider: the tabs move into the header, so there is no bottom bar to leave room for. */
+@media (min-width: 64rem) {
+  :root {
+    --nav-height: 0px;
+  }
+}
+
 /* Dark mode, prepared but not switched on yet (dark mode is out of scope for now): setting
    data-theme="dark" on <html> applies it. Group, win and card colours are unchanged; live is a lighter teal. */
 :root[data-theme="dark"] {

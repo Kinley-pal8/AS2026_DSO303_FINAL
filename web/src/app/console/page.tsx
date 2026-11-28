@@ -35,7 +35,7 @@ export default function ConsolePage() {
   return (
     <>
       <header className="bg-brand text-white">
-        <div className="mx-auto flex h-14 max-w-xl items-center gap-3 px-4">
+        <div className="mx-auto flex h-14 max-w-xl items-center gap-3 px-4 lg:h-16 lg:max-w-6xl lg:px-8">
           <div className="min-w-0 leading-tight">
             <p className="truncate font-display text-[17px] font-semibold">Staff console</p>
             <p className="truncate text-xs text-white/70">{t.source.tournament.name}</p>
@@ -45,7 +45,7 @@ export default function ConsolePage() {
           </Link>
         </div>
       </header>
-      <main className="mx-auto max-w-xl space-y-4 px-4 py-4">
+      <main className="mx-auto max-w-xl space-y-4 px-4 py-4 lg:max-w-6xl lg:px-8 lg:py-8">
         {local ? (
           <p className="rounded-xl bg-card p-3 text-sm text-muted">
             Local mode: changes stay in this browser and show in other tabs at once. Deploy to AWS for the real flow.{" "}
@@ -63,11 +63,25 @@ export default function ConsolePage() {
         ) : (
           <SignIn config={config} onSignedIn={setSession} />
         )}
-        {!local && session && <Dashboard config={config} currentTournament={String(t.source.tournament.id)} />}
-        {(local || session) && <MatchConsole token={session?.idToken} />}
-        {!local && session && (
-          <Organizer config={config} session={session} onSession={setSession} currentTournament={String(t.source.tournament.id)} />
-        )}
+        {/* Phones: tournaments, then scoring, then organizer tools. Laptops: scoring on the left,
+            tournaments and organizer tools on the right. */}
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-4 lg:space-y-0">
+          {!local && session && (
+            <div className="lg:col-start-2 lg:row-start-1">
+              <Dashboard config={config} currentTournament={String(t.source.tournament.id)} />
+            </div>
+          )}
+          {(local || session) && (
+            <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+              <MatchConsole token={session?.idToken} />
+            </div>
+          )}
+          {!local && session && (
+            <div className="lg:col-start-2 lg:row-start-2">
+              <Organizer config={config} session={session} onSession={setSession} currentTournament={String(t.source.tournament.id)} />
+            </div>
+          )}
+        </div>
       </main>
     </>
   );

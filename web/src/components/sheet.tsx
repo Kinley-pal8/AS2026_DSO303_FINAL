@@ -49,7 +49,7 @@ export function Sheet({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-card p-0 text-text shadow-2xl backdrop:bg-text/55"
+      className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-card p-0 text-text shadow-2xl backdrop:bg-text/55 lg:top-0 lg:my-auto lg:h-fit lg:max-h-[85dvh] lg:max-w-2xl lg:rounded-2xl"
     >
       {open && (
         <div className="px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] has-[.sticky]:pb-0">
