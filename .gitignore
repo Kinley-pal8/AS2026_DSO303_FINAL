@@ -14,3 +14,7 @@ web/public/seed/
 # AWS access key downloads and other credentials
 *accessKeys*.csv
 *credentials*.csv
+
+# Written by `next dev` for AI agents; regenerated on every run
+web/AGENTS.md
+web/CLAUDE.md
