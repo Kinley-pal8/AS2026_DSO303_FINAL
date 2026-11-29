@@ -59,7 +59,7 @@ Diagrams and design decisions: [docs/architecture.md](docs/architecture.md).
 | `pipeline` | CodeBuild build spec: tests, images, ECS image definitions | CodePipeline |
 | `scripts/demo.sh` | Demo helper for the presentation (import, play, approve, follow, 403 check) | your terminal |
 | `data/cst-2026.json` | The CST tournament (33 teams, 68 matches) as seed data | – |
-| `docs` | Setup, API, runbook, architecture, status, proposal | – |
+| `docs` | Setup, API, runbook, architecture, status, final report | – |
 
 ## Run it locally (no AWS needed)
 
@@ -104,7 +104,6 @@ emails the team.
 - [docs/architecture.md](docs/architecture.md): diagrams and design decisions
 - [docs/runbook.md](docs/runbook.md): what to do when an alarm fires or something looks wrong
 - [docs/status.md](docs/status.md): what runs on AWS, test results, what is next
-- [docs/proposal.md](docs/proposal.md): the project proposal, revised 28 Nov 2026
+- [docs/report.md](docs/report.md): the final project report
 - [docs/panel-qa.md](docs/panel-qa.md): likely panel questions and how to answer them
 - [docs/simulator/](docs/simulator/README.md): the architecture in the course's Cloud Architecture Lab simulator (JSON + screenshots)
-- [docs/claude-code-guide.md](docs/claude-code-guide.md): the plan used to finish the project with Claude Code
