@@ -118,7 +118,7 @@ Each service was chosen for one job. Managed and pay-per-request services come f
 | Functions | Lambda: authorizer, PointsCalculator, BracketUpdater, Notifier | Role checks, standings, bracket advancement, alerts |
 | Alerts | SNS | Email to staff and team followers |
 | Operations | CloudWatch (dashboard, alarms, logs, EMF metrics), VPC Flow Logs, Budgets | Health, failures, cost |
-| Delivery | AWS CDK (TypeScript); CodePipeline and CodeBuild defined | Everything is infrastructure as code |
+| Delivery | AWS CDK (TypeScript); GitHub Actions CI; CodePipeline and CodeBuild defined | Everything is infrastructure as code |
 
 **Key decisions**
 
@@ -220,7 +220,7 @@ Every AWS resource is defined in AWS CDK (TypeScript) and tagged `project=matchd
 3. Wait for the ECR scan, and stop the build on any critical finding.
 4. Write image definitions for the two ECS rolling deploy actions.
 
-The pipeline is synthesized but wasn't run end to end on the free-plan account. Continuous integration runs on GitHub Actions instead (`.github/workflows/ci.yml`): every push builds the code, runs the unit tests, lints the web app and synthesizes the CDK stacks, with no AWS access. For the demo, deploys ran from a laptop with `cdk diff` reviewed before every `cdk deploy`.
+The pipeline is synthesized but wasn't run end to end on the free-plan account. Continuous integration runs on GitHub Actions instead (`.github/workflows/ci.yml`), on every push and pull request to `main`, with no AWS access. Three jobs: *Build and test* (build, 27 unit tests) and *Lint web app* run in parallel, then *CDK synth* synthesizes all nine stacks. The first runs on 29 Nov passed in about a minute. For the demo, deploys ran from a laptop with `cdk diff` reviewed before every `cdk deploy`.
 
 **Checks before every change:** `npm test`, a typecheck of the touched workspaces, `cdk synth`, and `cdk diff`.
 
@@ -314,7 +314,7 @@ Testing with real users then found product bugs: a new organizer's console opene
 
 - Organizer-made tournaments don't advance teams automatically. Organizers add knockout matches once the teams are known. Imported tournaments already advance.
 - No load test was run, so NFR2 (500 viewers, 50 events/s) is supported by the design but not measured.
-- RDS is single-AZ, and the CI/CD pipeline is defined but wasn't run end to end.
+- RDS is single-AZ, and the CodePipeline delivery to AWS is defined but wasn't run end to end (CI runs on GitHub Actions).
 - Teams and matches can't be edited or deleted one at a time. Only whole tournaments can.
 
 **Next steps**
