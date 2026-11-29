@@ -55,10 +55,21 @@ const LIVE_STATE = /* GraphQL */ `query Live($tournamentId: ID!, $nextToken: Str
 const EVENTS = /* GraphQL */ `query Events($tournamentId: ID!, $nextToken: String) { matchEvents(tournamentId: $tournamentId, nextToken: $nextToken) { items nextToken } }`;
 
 async function awsSource(c: RuntimeConfig & { apiUrl: string; graphqlUrl: string; graphqlApiKey: string }): Promise<LiveSource> {
-  const tid = tournamentId(c);
+  let tid = tournamentId(c);
   const api = c.apiUrl.replace(/\/?$/, "/");
   const appsync: AppSyncConfig = { graphqlUrl: c.graphqlUrl, apiKey: c.graphqlApiKey };
-  const info = await fetch(`${api}tournaments/${tid}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const getInfo = (id: string) => fetch(`${api}tournaments/${id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  let info = await getInfo(tid);
+  if (!info) {
+    // The tournament was removed (or the default one never existed): fall back to the newest
+    // tournament that does exist, so the console and the pages still load.
+    const list = await fetch(`${api}tournaments`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const newest = ((list?.tournaments ?? []) as { id: number }[]).reduce<number | null>((max, t) => (max === null || t.id > max ? t.id : max), null);
+    if (newest !== null) {
+      tid = String(newest);
+      info = await getInfo(tid);
+    }
+  }
 
   // CST team names and logos only for the CST tournament (they are keyed by short code).
   setCstTeamData(/^CST Silver Jubilee/i.test(info?.tournament?.name ?? ""));
