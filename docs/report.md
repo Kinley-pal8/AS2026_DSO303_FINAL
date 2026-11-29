@@ -220,7 +220,7 @@ Every AWS resource is defined in AWS CDK (TypeScript) and tagged `project=matchd
 3. Wait for the ECR scan, and stop the build on any critical finding.
 4. Write image definitions for the two ECS rolling deploy actions.
 
-The pipeline is synthesized but wasn't run end to end on the free-plan account. For the demo, deploys ran from a laptop with `cdk diff` reviewed before every `cdk deploy`.
+The pipeline is synthesized but wasn't run end to end on the free-plan account. Continuous integration runs on GitHub Actions instead (`.github/workflows/ci.yml`): every push builds the code, runs the unit tests, lints the web app and synthesizes the CDK stacks, with no AWS access. For the demo, deploys ran from a laptop with `cdk diff` reviewed before every `cdk deploy`.
 
 **Checks before every change:** `npm test`, a typecheck of the touched workspaces, `cdk synth`, and `cdk diff`.
 
