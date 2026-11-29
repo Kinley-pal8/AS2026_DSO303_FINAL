@@ -1,4 +1,4 @@
-# CI: on every push and pull request, build, test, lint the web app and synthesize the CDK stacks.
+# CI: on every push and pull request, build and test, lint the web app and synthesize the CDK stacks.
 # It needs no AWS credentials and deploys nothing. Delivery to AWS is defined separately in
 # infra/lib/pipeline-stack.ts (CodePipeline + CodeBuild, pipeline/buildspec.yml).
 name: CI
@@ -18,30 +18,54 @@ concurrency:
 
 jobs:
   test:
-    name: Build, test and synth
+    name: Build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-
       - name: Build packages and services
         run: npm run build
-
       - name: Unit tests (rules, scoring, lambdas, web)
         run: npm test
 
-      - name: Lint the web app
+  lint:
+    name: Lint web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: ESLint
         working-directory: web
         run: npx eslint src
 
-      - name: Synthesize the CDK stacks
+  synth:
+    name: CDK synth
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      # The Lambdas are bundled during synth and import the built rules and platform packages.
+      - name: Build packages and services
+        run: npm run build
+      - name: Synthesize the 9 stacks
         working-directory: infra
         run: npx cdk synth --quiet
