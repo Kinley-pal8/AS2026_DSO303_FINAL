@@ -155,7 +155,7 @@ export function MatchTimeline({ match, events, subs = [] }: { match: Match; even
             </span>
             {row.score && (
               <span className="shrink-0 font-display text-sm font-bold tabular">
-                ({row.score[0]}–{row.score[1]})
+                ({row.score[0]}-{row.score[1]})
               </span>
             )}
             {row.hatTrick && (

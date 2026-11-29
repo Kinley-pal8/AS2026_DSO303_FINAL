@@ -24,7 +24,7 @@ import { isAbandoned, resultNote, stageShort, stoppageMinuteLabel } from "@/lib/
 import { continuesLabel } from "../stoppage-note";
 
 /**
- * One match as a result line: "THS 4–2 IMM", match number and stage on the left.
+ * One match as a result line: "THS 4-2 IMM", match number and stage on the left.
  * The winner is in bold with a check; the loser is muted. Tapping opens the match sheet, or goes to
  * `href` (the admin's list, which also flags problems under the row: "Result needed").
  */
@@ -36,7 +36,7 @@ export function MatchListRow({ match, href, flags }: { match: Match; href?: stri
   const started = live || isFinished(match) || isAbandoned(match);
   const outcome = matchOutcome(match);
   const winner = outcome?.winner ?? null;
-  const pens = match.home_pens != null && match.away_pens != null ? `${match.home_pens}–${match.away_pens}` : null;
+  const pens = match.home_pens != null && match.away_pens != null ? `${match.home_pens}-${match.away_pens}` : null;
   const day = relativeDay(match.kickoff_at, now);
   const time = formatTime(match.kickoff_at);
   // Spoken in full ("half-time", "penalties"), never the compact HT or pens.
@@ -106,7 +106,7 @@ export function MatchListRow({ match, href, flags }: { match: Match; href?: stri
         {started ? (
           <>
             <span className="font-display text-[22px] font-bold tabular">
-              {match.home_score}–{match.away_score}
+              {match.home_score}-{match.away_score}
             </span>
             {resultNote(match) && <span className="mt-1 text-[11px] font-medium whitespace-nowrap text-muted tabular">({resultNote(match)})</span>}
           </>

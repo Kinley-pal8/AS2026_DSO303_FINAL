@@ -197,11 +197,11 @@ function Score({ home, away }: { home: number; away: number }) {
   );
 }
 
-/** Under a knockout score: "After extra time", "Penalties 4–3", or both. */
+/** Under a knockout score: "After extra time", "Penalties 4-3", or both. */
 export function cardNote(match: Match): string | null {
   const parts = [
     wentToExtraTime(match) ? "After extra time" : null,
-    match.home_pens != null && match.away_pens != null ? `Penalties ${match.home_pens}–${match.away_pens}` : null,
+    match.home_pens != null && match.away_pens != null ? `Penalties ${match.home_pens}-${match.away_pens}` : null,
   ].filter(Boolean);
   return parts.length ? parts.join(" · ") : null;
 }

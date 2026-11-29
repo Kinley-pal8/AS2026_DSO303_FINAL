@@ -219,7 +219,7 @@ function MatchConsole({ token }: { token?: string }) {
         <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
           <p className="font-display text-lg font-semibold">{teamShort(home, "TBD")}</p>
           <p className="font-display text-5xl font-bold tabular-nums">
-            {match.home_score}–{match.away_score}
+            {match.home_score}-{match.away_score}
           </p>
           <p className="font-display text-lg font-semibold">{teamShort(away, "TBD")}</p>
         </div>
@@ -312,7 +312,7 @@ function PenaltyEntry({ busy, onSave }: { busy: boolean; onSave: (home: number, 
     <div className="flex items-center justify-center gap-3 rounded-2xl bg-card p-3">
       <span className="text-sm font-medium text-muted">Penalties</span>
       <input className={input} inputMode="numeric" value={home} onChange={(e) => setHome(e.target.value.replace(/\D/g, ""))} aria-label="Home penalties" />
-      <span>–</span>
+      <span>-</span>
       <input className={input} inputMode="numeric" value={away} onChange={(e) => setAway(e.target.value.replace(/\D/g, ""))} aria-label="Away penalties" />
       <button className={SECONDARY} disabled={busy || home === "" || away === "" || home === away} onClick={() => onSave(Number(home), Number(away))}>
         Save

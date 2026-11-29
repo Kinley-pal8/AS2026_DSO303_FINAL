@@ -32,7 +32,7 @@ uses the MatchDay Live look.
 
 ```
 Scorekeeper ──POST──► API Gateway (+ Lambda authorizer, WAF)
-                        ├──► SQS FIFO (one group per match) ──► Scoring Service (ECS Fargate, 2–6 tasks)
+                        ├──► SQS FIFO (one group per match) ──► Scoring Service (ECS Fargate, 2-6 tasks)
                         │                                          ├─► DynamoDB MatchState / MatchEvents
                         │                                          ├─► AppSync publishChange ──► every open screen (WebSocket)
                         │                                          └─► EventBridge MatchEnded
@@ -50,19 +50,19 @@ Diagrams and design decisions: [docs/architecture.md](docs/architecture.md).
 
 | Folder | What | Runs on |
 |---|---|---|
-| `packages/rules` | Sport rules as config, match lifecycle, standings, bracket. Pure TypeScript, unit tested | – |
-| `packages/platform` | DynamoDB keys, AppSync publishing (SigV4), JSON logs, EMF metrics | – |
+| `packages/rules` | Sport rules as config, match lifecycle, standings, bracket. Pure TypeScript, unit tested | - |
+| `packages/platform` | DynamoDB keys, AppSync publishing (SigV4), JSON logs, EMF metrics | - |
 | `services/fixtures` | Tournaments, teams, matches, staff memberships, follows (REST, Express) | ECS Fargate + RDS |
 | `services/scoring` | SQS worker: validates and applies score commands; the only writer of match state | ECS Fargate |
 | `lambdas` | API authorizer, Points Calculator, Bracket Updater, Notifier | Lambda |
 | `infra` | AWS CDK app: 9 stacks (10 with the pipeline), every resource as code | CloudFormation |
 | `web` | Next.js static export: home page, tournament screens, staff console | S3 + CloudFront |
-| `k8s/scoring` | Kubernetes manifests from the original EKS design (not deployed, see [k8s/README.md](k8s/README.md)) | – |
+| `k8s/scoring` | Kubernetes manifests from the original EKS design (not deployed, see [k8s/README.md](k8s/README.md)) | - |
 | `pipeline` | CodeBuild build spec: tests, images, ECS image definitions | CodePipeline |
 | `.github/workflows` | CI on every push: build, tests, web lint, `cdk synth` (no AWS access) | GitHub Actions |
 | `scripts/demo.sh` | Demo helper for the presentation (import, play, approve, follow, 403 check) | your terminal |
-| `data/cst-2026.json` | The CST tournament (33 teams, 68 matches) as seed data | – |
-| `docs` | Setup, API, runbook, architecture, status, final report | – |
+| `data/cst-2026.json` | The CST tournament (33 teams, 68 matches) as seed data | - |
+| `docs` | Setup, API, runbook, architecture, status, final report | - |
 
 ## Run it locally (no AWS needed)
 

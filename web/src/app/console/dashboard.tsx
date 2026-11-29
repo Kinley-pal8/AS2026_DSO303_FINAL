@@ -15,7 +15,7 @@ const FIELD = "h-11 w-full rounded-xl border border-border bg-card px-3 text-bas
 
 function dateRange(t: Tournament): string {
   const f = (d: string | null) => (d ? new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
-  return [f(t.start_date), f(t.end_date)].filter(Boolean).join(" – ");
+  return [f(t.start_date), f(t.end_date)].filter(Boolean).join(" - ");
 }
 
 export function Dashboard({ config, session, currentTournament }: { config: RuntimeConfig; session: Session; currentTournament: string | null }) {

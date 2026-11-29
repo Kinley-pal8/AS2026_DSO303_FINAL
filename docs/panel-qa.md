@@ -33,7 +33,7 @@ Answer in three beats: the decision, the reason, the proof. For example: "We use
 
 | Question | How to answer |
 | --- | --- |
-| Where is Kubernetes? Your proposal said EKS. | We designed it for EKS and the manifests are in `k8s/`: a Deployment, an HPA (2–6 pods) and a PodDisruptionBudget. We moved Scoring to ECS Fargate on 28 Nov because EKS would roughly double the running cost (about USD 0.15 an hour more) and adds a cluster to manage. Same container image, same 2–6 autoscaling; it can move back. |
+| Where is Kubernetes? Your proposal said EKS. | We designed it for EKS and the manifests are in `k8s/`: a Deployment, an HPA (2-6 pods) and a PodDisruptionBudget. We moved Scoring to ECS Fargate on 28 Nov because EKS would roughly double the running cost (about USD 0.15 an hour more) and adds a cluster to manage. Same container image, same 2-6 autoscaling; it can move back. |
 | What is the difference between ECS and EKS? | Both run containers. EKS is managed Kubernetes: portable, a bigger ecosystem, but a paid control plane and nodes to run. ECS is AWS's own orchestrator: simpler, with no control plane charge, and Fargate removes servers entirely. |
 | What is Fargate? | Serverless compute for containers: we give CPU and memory per task, AWS runs it. No EC2 instances to patch. |
 | How does the Scoring Service scale? | ECS service auto scaling keeps 2 to 6 tasks at 60% CPU. SQS absorbs a burst while new tasks start. |

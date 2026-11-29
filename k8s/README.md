@@ -10,7 +10,7 @@ These manifests are the EKS design, kept so the service can move back to Kuberne
 | File | What | ECS equivalent in use |
 |---|---|---|
 | `scoring/deployment.yaml` | 2 replicas, rolling update with no downtime, liveness (`/healthz`) and readiness (`/ready`) probes, non-root read-only container | ECS service: 2 tasks, health check on `/ready`, read-only root filesystem, rolling deploy with automatic rollback |
-| `scoring/hpa.yaml` | HorizontalPodAutoscaler: 2–6 pods at 60% CPU | ECS service auto scaling: 2–6 tasks at 60% CPU |
+| `scoring/hpa.yaml` | HorizontalPodAutoscaler: 2-6 pods at 60% CPU | ECS service auto scaling: 2-6 tasks at 60% CPU |
 | `scoring/hpa.yaml` (second document) | PodDisruptionBudget: at least 1 pod during node drains | ECS keeps at least 50% of tasks healthy during deploys |
 
 On EKS the pods would get AWS access from their service account (IAM Roles for Service Accounts) and

@@ -63,6 +63,6 @@ A Lambda (PointsCalculator, BracketUpdater, Notifier) failed or was throttled. I
 | No result email | Nobody follows that team, or the follow was not confirmed | Match details → Get result emails → confirm the AWS email (check spam). `aws sns list-subscriptions-by-topic` on `matchday-alerts` shows each follower; the topic's `NumberOfNotificationsFilteredOut` metric counts results nobody followed |
 | No dispute email | Nobody is subscribed to the `matchday-staff` topic | Subscribe a staff email to it |
 | The site still looks old after a deploy | Browser cache | Ctrl+Shift+R; restart the browser for the tab icon |
-| The plain address opens a tournament instead of the home page | Not any more: `/` without `?t=` always shows the home page; use "All tournaments" in a tournament's header | – |
+| The plain address opens a tournament instead of the home page | Not any more: `/` without `?t=` always shows the home page; use "All tournaments" in a tournament's header | - |
 | A new Fixtures image is not running | `:latest` did not change the task definition | `aws ecs update-service --cluster matchday --service fixtures --force-new-deployment` |
 | A tournament import returns 403 "Forbidden" | The WAF's 8 KB body rule | Already set to count on the API web ACL; check `aws wafv2 get-sampled-requests` if it comes back |

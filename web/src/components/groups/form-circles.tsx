@@ -7,7 +7,7 @@ import { useMatchSheet } from "../match-sheet/context";
 const LABEL = { W: "Won", D: "Drew", L: "Lost" } as const;
 
 /**
- * A team's group results as circles, oldest to newest: ✓ won (green), – drew (grey), ✕ lost (red),
+ * A team's group results as circles, oldest to newest: ✓ won (green), - drew (grey), ✕ lost (red),
  * empty ring not played yet. The symbol carries the meaning, colour only reinforces it.
  * Tapping a played result opens that match.
  */
@@ -31,7 +31,7 @@ export function FormCircles({ slots, size = 20 }: { slots: FormSlot[]; size?: nu
             </li>
           );
         }
-        const label = `${LABEL[s.result]} ${s.goalsFor}–${s.goalsAgainst} against ${opponent}`;
+        const label = `${LABEL[s.result]} ${s.goalsFor}-${s.goalsAgainst} against ${opponent}`;
         const fill = s.result === "W" ? "bg-win" : s.result === "L" ? "bg-card-red" : "bg-form-draw";
         const circle = (
           <span style={style} className={`grid place-items-center rounded-full text-white ${fill}`}>

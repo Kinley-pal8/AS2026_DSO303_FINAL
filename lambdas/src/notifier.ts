@@ -62,12 +62,12 @@ export function reminderExpression(kickoffAt: string, now = Date.now()): string 
   return `at(${new Date(at).toISOString().slice(0, 19)})`;
 }
 
-/** "Hill Eagles 2–0 River Otters", or "match 12: 2–0" without names. */
+/** "Hill Eagles 2-0 River Otters", or "match 12: 2-0" without names. */
 export function scoreLine(d: MatchDetail, names?: TeamNames | null): string {
-  const pens = d.homePens != null && d.awayPens != null ? ` (${d.homePens}–${d.awayPens} on penalties)` : "";
+  const pens = d.homePens != null && d.awayPens != null ? ` (${d.homePens}-${d.awayPens} on penalties)` : "";
   return names
-    ? `${names.home} ${d.homeScore}–${d.awayScore} ${names.away}${pens}`
-    : `match ${d.number ?? d.matchId}: ${d.homeScore}–${d.awayScore}${pens}`;
+    ? `${names.home} ${d.homeScore}-${d.awayScore} ${names.away}${pens}`
+    : `match ${d.number ?? d.matchId}: ${d.homeScore}-${d.awayScore}${pens}`;
 }
 
 export function resultText(d: MatchDetail, names?: TeamNames | null): string {

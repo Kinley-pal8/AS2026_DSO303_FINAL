@@ -161,7 +161,7 @@ export class ComputeStack extends Stack {
       maxHealthyPercent: 200,
       circuitBreaker: { rollback: true },
     });
-    // 2–6 tasks on CPU, as the proposal's HPA (2–6 pods at 60%).
+    // 2-6 tasks on CPU, as the proposal's HPA (2-6 pods at 60%).
     this.scoringService.autoScaleTaskCount({ minCapacity: 2, maxCapacity: 6 }).scaleOnCpuUtilization("Cpu", { targetUtilizationPercent: 60 });
 
     new CfnOutput(this, "EcsClusterName", { value: ecsCluster.clusterName });

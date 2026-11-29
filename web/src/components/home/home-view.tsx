@@ -45,7 +45,7 @@ function status(t: Tournament, today: string): { label: string; tone: string } {
 
 function dates(t: Tournament): string {
   const f = (d: string | null) => (d ? new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
-  return [f(t.start_date), f(t.end_date)].filter(Boolean).join(" – ");
+  return [f(t.start_date), f(t.end_date)].filter(Boolean).join(" - ");
 }
 
 export function HomeView() {
@@ -118,7 +118,7 @@ export function HomeView() {
                 </div>
                 <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
                   <p className="font-display text-xl font-bold">River Otters</p>
-                  <p className="font-display text-5xl font-bold tabular-nums">2–1</p>
+                  <p className="font-display text-5xl font-bold tabular-nums">2-1</p>
                   <p className="font-display text-xl font-bold">Hill Eagles</p>
                 </div>
                 <ul className="mt-5 space-y-2 border-t border-border pt-4 text-sm">

@@ -1,4 +1,4 @@
-// Scoring Service entry point (one container per ECS Fargate task; ECS runs 2–6 of them).
+// Scoring Service entry point (one container per ECS Fargate task; ECS runs 2-6 of them).
 import { createServer } from "node:http";
 import { DescribeTableCommand, DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { EventBridgeClient, PutEventsCommand } from "@aws-sdk/client-eventbridge";

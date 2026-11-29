@@ -272,9 +272,9 @@ export function wentToExtraTime(match: Pick<Match, "status" | "extraTime">): boo
   return match.extraTime?.phase === "over" && (match.status === "finished" || match.status === "penalties");
 }
 
-/** "a.e.t.", "a.e.t., 4–3 pens", "4–3 pens", or null: the note beside a knockout result. */
+/** "a.e.t.", "a.e.t., 4-3 pens", "4-3 pens", or null: the note beside a knockout result. */
 export function resultNote(match: Pick<Match, "status" | "extraTime" | "home_pens" | "away_pens">): string | null {
-  const pens = match.home_pens != null && match.away_pens != null ? `${match.home_pens}–${match.away_pens} pens` : null;
+  const pens = match.home_pens != null && match.away_pens != null ? `${match.home_pens}-${match.away_pens} pens` : null;
   if (wentToExtraTime(match)) return pens ? `a.e.t., ${pens}` : "a.e.t.";
   return pens;
 }
@@ -1345,7 +1345,7 @@ export function matchTimeline(match: Match, events: DisplayEvent[], subs: Displa
   const extraTime = () => {
     if (extraTimeShown || !match.extraTime) return;
     extraTimeShown = true;
-    rows.push({ kind: "divider", label: "Extra time", detail: halfTimeKnown ? `${score[0]}–${score[1]}` : undefined });
+    rows.push({ kind: "divider", label: "Extra time", detail: halfTimeKnown ? `${score[0]}-${score[1]}` : undefined });
   };
   const FULL = HALF_LENGTH_MINUTES * 2;
   // The half-time score is only known if every goal has a minute.
@@ -1353,7 +1353,7 @@ export function matchTimeline(match: Match, events: DisplayEvent[], subs: Displa
   const halfTime = () => {
     if (halfTimeShown || !halfTimeKnown || !PLAYED_FIRST_HALF.includes(match.status)) return;
     halfTimeShown = true;
-    rows.push({ kind: "divider", label: "Half time", detail: `${score[0]}–${score[1]}` });
+    rows.push({ kind: "divider", label: "Half time", detail: `${score[0]}-${score[1]}` });
   };
   const placed = new Set<number>();
   const placeSubs = (list: DisplaySub[]) => {
@@ -1376,9 +1376,9 @@ export function matchTimeline(match: Match, events: DisplayEvent[], subs: Displa
   halfTime();
   if (match.status === "penalties" || match.status === "finished") {
     extraTime();
-    rows.push({ kind: "divider", label: wentToExtraTime(match) ? "After extra time" : "Full time", detail: `${match.home_score}–${match.away_score}` });
+    rows.push({ kind: "divider", label: wentToExtraTime(match) ? "After extra time" : "Full time", detail: `${match.home_score}-${match.away_score}` });
     if (match.home_pens != null && match.away_pens != null) {
-      rows.push({ kind: "divider", label: "Penalties", detail: `${match.home_pens}–${match.away_pens}` });
+      rows.push({ kind: "divider", label: "Penalties", detail: `${match.home_pens}-${match.away_pens}` });
     }
   }
   const untimedSubs = subs.filter((x) => x.minute == null);
@@ -1404,9 +1404,9 @@ export function matchTimeline(match: Match, events: DisplayEvent[], subs: Displa
   return rows;
 }
 
-/** "67'", "45+2'", or "–" when the minute isn't known. */
+/** "67'", "45+2'", or "-" when the minute isn't known. */
 export function eventMinuteLabel(e: Pick<MatchEvent, "minute" | "added_time">): string {
-  if (e.minute == null) return "–";
+  if (e.minute == null) return "-";
   return e.added_time ? `${e.minute}+${e.added_time}'` : `${e.minute}'`;
 }
 

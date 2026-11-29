@@ -15,7 +15,7 @@ aws sts get-caller-identity           # must show the real 12-digit account
 |---|---|---|
 | Can create IAM roles | `aws iam create-role` with a test trust policy | Yes. Learner Lab blocks this; see "Learner Lab" below |
 | CodeDeploy available | Free plan: not offered ("needs a subscription") | Both ECS services use rolling deploys with automatic rollback instead of CodeDeploy blue/green |
-| Credits left | `aws freetier get-account-plan-state` | – |
+| Credits left | `aws freetier get-account-plan-state` | - |
 | Budget alert | Billing → Budgets | `matchday-limit`: USD 20 a month, before credits, emails at 5, 10, 15 and 20 |
 
 ## 1. Tools

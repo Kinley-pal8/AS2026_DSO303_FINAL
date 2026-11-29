@@ -13,7 +13,7 @@ What exists in this repository, checked against the proposal's requirements and 
 | CDK: 9 stacks (10 with the pipeline) | `cdk synth` passes |
 | Web: home page, CST public screens on the new data layer, staff console with dashboard and organizer tools, follow form | Done, 5 tests; checked in headless Firefox against AWS at laptop and phone sizes |
 
-## Running on AWS (first deploy, 28–29 Nov)
+## Running on AWS (first deploy, 28-29 Nov)
 
 All 9 stacks deploy to the group's free-plan account (us-east-1). Smoke test on 29 Nov passed:
 

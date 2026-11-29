@@ -30,11 +30,11 @@ cannot set. Message group = match id, so a match's commands apply in order.
 
 | Method | Path | Who | Body |
 |---|---|---|---|
-| POST | `/tournaments/{tid}/matches/{mid}/start` | scorekeeper | – |
-| POST | `/tournaments/{tid}/matches/{mid}/events` | scorekeeper | `{ eventId (8–64 chars, client-generated, dedupes retries), type, side: home \| away, minute?, player? }` |
+| POST | `/tournaments/{tid}/matches/{mid}/start` | scorekeeper | - |
+| POST | `/tournaments/{tid}/matches/{mid}/events` | scorekeeper | `{ eventId (8-64 chars, client-generated, dedupes retries), type, side: home \| away, minute?, player? }` |
 | POST | `/tournaments/{tid}/matches/{mid}/period` | scorekeeper | `{ action: end_period \| start_period }` |
 | POST | `/tournaments/{tid}/matches/{mid}/penalties` | scorekeeper | `{ homePens, awayPens }` |
-| POST | `/tournaments/{tid}/matches/{mid}/end` | scorekeeper | – ; starts the verification workflow |
+| POST | `/tournaments/{tid}/matches/{mid}/end` | scorekeeper | - ; starts the verification workflow |
 | POST | `/tournaments/{tid}/matches/{mid}/verify` | official | `{ decision: approve \| dispute }` (FR4, FR5) |
 
 Event types: football `goal`, `own_goal`, `yellow_card`, `red_card`, `foul`, `substitution`;

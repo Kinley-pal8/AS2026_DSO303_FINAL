@@ -1,4 +1,4 @@
-# 2–6 pods on CPU (proposal: EKS HPA 2–6). CPU tracks how many score commands a pod is applying.
+# 2-6 pods on CPU (proposal: EKS HPA 2-6). CPU tracks how many score commands a pod is applying.
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:

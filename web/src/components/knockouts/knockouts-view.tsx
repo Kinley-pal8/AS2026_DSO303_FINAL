@@ -144,5 +144,5 @@ function pairs<T>(list: T[]): T[][] {
 function dateRange(matches: Match[]): string {
   if (matches.length === 0) return "";
   const days = [...new Set(matches.map((m) => m.kickoff_at).sort().map(formatDay))];
-  return days.length === 1 ? days[0] : `${days[0]} – ${days[days.length - 1]}`;
+  return days.length === 1 ? days[0] : `${days[0]} - ${days[days.length - 1]}`;
 }

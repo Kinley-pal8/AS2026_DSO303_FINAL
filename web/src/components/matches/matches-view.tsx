@@ -256,7 +256,7 @@ function Empty({
   );
 }
 
-/** All, Groups A–H, Knockouts, plus the chosen team. The active chip is filled and clears on tap. */
+/** All, Groups A-H, Knockouts, plus the chosen team. The active chip is filled and clears on tap. */
 function FilterChips({ filter, onChange }: { filter: Filter; onChange: (f: Filter) => void }) {
   const activeRef = useRef<HTMLButtonElement>(null);
   const filterKey = filter.kind === "group" ? filter.group : filter.kind === "team" ? filter.team.short_code : filter.kind;

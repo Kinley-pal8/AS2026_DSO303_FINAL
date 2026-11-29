@@ -199,7 +199,7 @@ export class IntegrationStack extends Stack {
     schedulerRole.grantPassRole(notifier.grantPrincipal);
     this.functions = [pointsCalculator, bracketUpdater, notifier];
 
-    // ---- Step Functions: result verification (FR4–FR7) -------------------------------------
+    // ---- Step Functions: result verification (FR4-FR7) -------------------------------------
     const detail = (field: string) => sfn.JsonPath.stringAt(`$.detail.${field}`);
     const opsAlert = (id: string, message: string) =>
       new tasks.SnsPublish(this, id, { topic: this.opsTopic, subject: "MatchDay workflow failure", message: sfn.TaskInput.fromText(message), resultPath: sfn.JsonPath.DISCARD });

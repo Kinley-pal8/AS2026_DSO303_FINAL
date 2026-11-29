@@ -204,7 +204,7 @@ export function Organizer({ config, session, onSession, currentTournament }: {
         )}
         <input className={FIELD} name="name" placeholder="Team name" required maxLength={120} />
         <div className="grid grid-cols-2 gap-2">
-          <input className={FIELD} name="code" placeholder="Short code, 2–4 letters" required minLength={2} maxLength={4} pattern="[A-Za-z]{2,4}" />
+          <input className={FIELD} name="code" placeholder="Short code, 2-4 letters" required minLength={2} maxLength={4} pattern="[A-Za-z]{2,4}" />
           <select className={FIELD} name="group" defaultValue="A" aria-label="Group">
             {GROUPS.map((g) => <option key={g} value={g}>Group {g}</option>)}
           </select>

@@ -91,7 +91,7 @@ traffic is logged by VPC Flow Logs.
 | Standings computed again from all confirmed results | Idempotent: a retried Points Calculator gives the same table |
 | Static web app + AppSync | No web servers to run; one subscription per screen keeps a tournament live |
 | Fixtures in RDS, live state in DynamoDB | Relational data with constraints vs. millisecond writes at burst (database per service) |
-| Scoring on ECS Fargate, not EKS (changed 28 Nov) | Same image and autoscaling (2–6) for about half the cost and fewer moving parts; the Kubernetes manifests stay in `k8s/` |
+| Scoring on ECS Fargate, not EKS (changed 28 Nov) | Same image and autoscaling (2-6) for about half the cost and fewer moving parts; the Kubernetes manifests stay in `k8s/` |
 | ECS rolling deploys with automatic rollback | CodeDeploy blue/green is not offered on the free-plan account; the deployment circuit breaker rolls back failed tasks |
 | One deployment, many tournaments | Each tournament has its own link (`/?t=<id>`); the home page at `/` lists them all |
 | Authorizer decisions cached 5 minutes per token | Fewer database reads; after creating a tournament the console fetches a fresh token (refresh token) so the new role counts at once |
