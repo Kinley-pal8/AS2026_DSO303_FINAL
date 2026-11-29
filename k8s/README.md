@@ -1,7 +1,7 @@
 # Kubernetes manifests (EKS design, not deployed)
 
-The proposal ran the Scoring Service on Amazon EKS. On 28 Nov 2026 it moved to ECS Fargate (see the
-revision note in [docs/proposal.md](../docs/proposal.md)): EKS would roughly double the running cost
+The proposal ran the Scoring Service on Amazon EKS. On 28 Nov 2026 it moved to ECS Fargate (see
+"Changes from the proposal" in [docs/report.md](../docs/report.md)): EKS would roughly double the running cost
 (control plane and worker nodes, about USD 0.15 an hour), and fewer moving parts made the demo more
 reliable. The container image and code are the same on both platforms.
 
