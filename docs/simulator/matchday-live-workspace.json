@@ -1,0 +1,1499 @@
+{
+  "format": "aws-architecture-lab",
+  "version": 2,
+  "applicationRelease": null,
+  "savedAt": "2026-11-29T00:00:00.000Z",
+  "state": {
+    "draftName": "MatchDay Live",
+    "nodes": [
+      {
+        "id": "box-aws-cloud",
+        "type": "boundaryNode",
+        "position": {
+          "x": -40,
+          "y": 0
+        },
+        "data": {
+          "label": "AWS Cloud (us-east-1)",
+          "boundaryType": "account",
+          "width": 1620,
+          "height": 870
+        },
+        "style": {
+          "width": 1620,
+          "height": 870
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -2
+      },
+      {
+        "id": "box-vpc",
+        "type": "boundaryNode",
+        "position": {
+          "x": 320,
+          "y": 30
+        },
+        "data": {
+          "label": "VPC 10.0.0.0/16 (2 Availability Zones)",
+          "boundaryType": "vpc",
+          "width": 880,
+          "height": 650,
+          "cidr": "10.0.0.0/16"
+        },
+        "style": {
+          "width": 880,
+          "height": 650
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -1
+      },
+      {
+        "id": "box-public",
+        "type": "boundaryNode",
+        "position": {
+          "x": 340,
+          "y": 70
+        },
+        "data": {
+          "label": "Public subnet (NAT gateway only)",
+          "boundaryType": "public_subnet",
+          "width": 170,
+          "height": 570
+        },
+        "style": {
+          "width": 170,
+          "height": 570
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": 0
+      },
+      {
+        "id": "box-private-app",
+        "type": "boundaryNode",
+        "position": {
+          "x": 540,
+          "y": 70
+        },
+        "data": {
+          "label": "Private app subnet (ECS tasks, internal ALB, authorizer)",
+          "boundaryType": "private_subnet",
+          "width": 440,
+          "height": 570
+        },
+        "style": {
+          "width": 440,
+          "height": 570
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": 0
+      },
+      {
+        "id": "box-private-data",
+        "type": "boundaryNode",
+        "position": {
+          "x": 1010,
+          "y": 70
+        },
+        "data": {
+          "label": "Private data subnet (RDS, no internet route)",
+          "boundaryType": "private_subnet",
+          "width": 170,
+          "height": 570
+        },
+        "style": {
+          "width": 170,
+          "height": 570
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": 0
+      },
+      {
+        "id": "node-users",
+        "type": "serviceNode",
+        "position": {
+          "x": -240,
+          "y": 330
+        },
+        "data": {
+          "serviceId": "user",
+          "label": "Fans and staff (browser)",
+          "category": "Client / Ingress",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": false,
+          "notes": "Fans read scores; staff (organizer, scorekeeper, official) sign in and send commands."
+        }
+      },
+      {
+        "id": "node-waf",
+        "type": "serviceNode",
+        "position": {
+          "x": 0,
+          "y": 60
+        },
+        "data": {
+          "serviceId": "waf",
+          "label": "AWS WAF (API and site)",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "AWS managed common rules and rate limits; the 8 KB body rule only counts so imports pass."
+        }
+      },
+      {
+        "id": "node-cloudfront",
+        "type": "serviceNode",
+        "position": {
+          "x": 0,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "cloudfront",
+          "label": "CloudFront (web app)",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "Serves the static Next.js export; a CloudFront Function maps /console/ to console/index.html."
+        }
+      },
+      {
+        "id": "node-s3",
+        "type": "serviceNode",
+        "position": {
+          "x": 160,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "s3",
+          "label": "S3 (static web app)",
+          "category": "Storage",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "Private bucket, read only through CloudFront Origin Access Control."
+        }
+      },
+      {
+        "id": "node-cognito",
+        "type": "serviceNode",
+        "position": {
+          "x": 0,
+          "y": 320
+        },
+        "data": {
+          "serviceId": "cognito",
+          "label": "Cognito (staff sign-in)",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "User pool for organizers, scorekeepers and officials; fans need no account."
+        }
+      },
+      {
+        "id": "node-apigw",
+        "type": "serviceNode",
+        "position": {
+          "x": 0,
+          "y": 450
+        },
+        "data": {
+          "serviceId": "api_gateway",
+          "label": "API Gateway (REST + Lambda authorizer)",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "Setup routes go through a VPC link to the internal ALB; scoring routes go straight to SQS."
+        }
+      },
+      {
+        "id": "node-appsync",
+        "type": "serviceNode",
+        "position": {
+          "x": 0,
+          "y": 580
+        },
+        "data": {
+          "serviceId": "appsync",
+          "label": "AppSync (live GraphQL)",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "onChange(tournamentId) subscription pushes every change to open screens over WebSocket."
+        }
+      },
+      {
+        "id": "node-igw",
+        "type": "serviceNode",
+        "position": {
+          "x": 365,
+          "y": 100
+        },
+        "data": {
+          "serviceId": "internet_gateway",
+          "label": "Internet Gateway",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": true
+        }
+      },
+      {
+        "id": "node-nat",
+        "type": "serviceNode",
+        "position": {
+          "x": 365,
+          "y": 260
+        },
+        "data": {
+          "serviceId": "nat_gateway",
+          "label": "NAT Gateway (one, shared)",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "AZ-A",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": false,
+          "notes": "Outbound access for the private tasks to AWS APIs (SQS, AppSync, EventBridge)."
+        }
+      },
+      {
+        "id": "node-alb",
+        "type": "serviceNode",
+        "position": {
+          "x": 560,
+          "y": 100
+        },
+        "data": {
+          "serviceId": "alb",
+          "label": "Internal ALB (Fixtures)",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "private",
+          "replicas": 2,
+          "multiAz": true,
+          "notes": "Reached only through the API Gateway VPC link; health check /health."
+        }
+      },
+      {
+        "id": "node-autoscaling",
+        "type": "serviceNode",
+        "position": {
+          "x": 720,
+          "y": 100
+        },
+        "data": {
+          "serviceId": "auto_scaling_mgmt",
+          "label": "ECS service auto scaling",
+          "category": "Management & Governance",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "private",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "Scoring 2-6 tasks and Fixtures 2-4 tasks at 60% CPU."
+        }
+      },
+      {
+        "id": "node-fixtures",
+        "type": "serviceNode",
+        "position": {
+          "x": 560,
+          "y": 260
+        },
+        "data": {
+          "serviceId": "ecs",
+          "label": "Fixtures Service (ECS Fargate, 2 tasks)",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "private",
+          "replicas": 2,
+          "multiAz": true,
+          "notes": "Tournaments, teams, matches, staff, follows; publishes MatchScheduled.",
+          "iamRole": {
+            "id": "FixturesTaskRole",
+            "trustPolicy": {
+              "id": "FixturesTaskRole-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "ecs-tasks.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "FixturesTaskRole-permissions",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "secretsmanager:GetSecretValue"
+                    ],
+                    "resources": [
+                      "arn:aws:secrets_manager:::node-secrets"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "events:PutEvents"
+                    ],
+                    "resources": [
+                      "arn:aws:eventbridge:::node-eventbridge"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "kms:Decrypt"
+                    ],
+                    "resources": [
+                      "arn:aws:kms:::node-kms"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "logs:PutLogEvents"
+                    ],
+                    "resources": [
+                      "arn:aws:cloudwatch:::node-cloudwatch"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "node-scoring",
+        "type": "serviceNode",
+        "position": {
+          "x": 720,
+          "y": 260
+        },
+        "data": {
+          "serviceId": "ecs",
+          "label": "Scoring Service (ECS Fargate, 2-6 tasks)",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "private",
+          "replicas": 2,
+          "multiAz": true,
+          "notes": "SQS worker: applies the sport's rules, version-conditional writes, the only writer of MatchState.",
+          "iamRole": {
+            "id": "ScoringTaskRole",
+            "trustPolicy": {
+              "id": "ScoringTaskRole-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "ecs-tasks.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "ScoringTaskRole-permissions",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "sqs:ReceiveMessage",
+                      "sqs:DeleteMessage",
+                      "sqs:ChangeMessageVisibility",
+                      "sqs:GetQueueAttributes",
+                      "sqs:GetQueueUrl"
+                    ],
+                    "resources": [
+                      "arn:aws:sqs:::node-sqs"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:GetItem",
+                      "dynamodb:PutItem",
+                      "dynamodb:UpdateItem",
+                      "dynamodb:Query"
+                    ],
+                    "resources": [
+                      "arn:aws:dynamodb:::node-dynamodb"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "appsync:GraphQL"
+                    ],
+                    "resources": [
+                      "arn:aws:appsync:::node-appsync"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "events:PutEvents"
+                    ],
+                    "resources": [
+                      "arn:aws:eventbridge:::node-eventbridge"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "kms:Decrypt",
+                      "kms:GenerateDataKey"
+                    ],
+                    "resources": [
+                      "arn:aws:kms:::node-kms"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "xray:PutTraceSegments"
+                    ],
+                    "resources": [
+                      "arn:aws:xray:::node-xray"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "logs:PutLogEvents"
+                    ],
+                    "resources": [
+                      "arn:aws:cloudwatch:::node-cloudwatch"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "node-authorizer",
+        "type": "serviceNode",
+        "position": {
+          "x": 560,
+          "y": 420
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "Lambda authorizer (roles per tournament)",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "private",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "Reads memberships from RDS and returns the routes this user may call; cached 5 minutes.",
+          "iamRole": {
+            "id": "AuthorizerRole",
+            "trustPolicy": {
+              "id": "AuthorizerRole-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "lambda.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "AuthorizerRole-permissions",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "rds-db:connect"
+                    ],
+                    "resources": [
+                      "arn:aws:rds:::node-rds"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "node-ddb-endpoint",
+        "type": "serviceNode",
+        "position": {
+          "x": 720,
+          "y": 420
+        },
+        "data": {
+          "serviceId": "s3_gateway_endpoint",
+          "label": "DynamoDB gateway endpoint",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "private",
+          "replicas": 1,
+          "multiAz": false,
+          "notes": "Private route from the tasks to DynamoDB, no NAT charge.",
+          "customConfig": {
+            "endpointService": "dynamodb"
+          }
+        }
+      },
+      {
+        "id": "node-rds",
+        "type": "serviceNode",
+        "position": {
+          "x": 1035,
+          "y": 260
+        },
+        "data": {
+          "serviceId": "rds",
+          "label": "RDS PostgreSQL (db.t4g.micro)",
+          "category": "Databases",
+          "health": "healthy",
+          "az": "AZ-A",
+          "subnet": "private",
+          "replicas": 1,
+          "multiAz": false,
+          "notes": "Tournaments, teams, matches, memberships, follows. Port 5432 only from Fixtures and the authorizer."
+        }
+      },
+      {
+        "id": "node-sqs",
+        "type": "serviceNode",
+        "position": {
+          "x": 1240,
+          "y": 60
+        },
+        "data": {
+          "serviceId": "sqs",
+          "label": "SQS FIFO score-events (group per match)",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "Score commands; trusted fields as message attributes; one message group per match."
+        }
+      },
+      {
+        "id": "node-dlq",
+        "type": "serviceNode",
+        "position": {
+          "x": 1240,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "sqs_dlq",
+          "label": "Dead-letter queue (after 3 tries)",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true
+        }
+      },
+      {
+        "id": "node-dynamodb",
+        "type": "serviceNode",
+        "position": {
+          "x": 1240,
+          "y": 320
+        },
+        "data": {
+          "serviceId": "dynamodb",
+          "label": "DynamoDB (MatchState, MatchEvents, Standings, Brackets)",
+          "category": "Databases",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true
+        }
+      },
+      {
+        "id": "node-eventbridge",
+        "type": "serviceNode",
+        "position": {
+          "x": 1240,
+          "y": 450
+        },
+        "data": {
+          "serviceId": "eventbridge",
+          "label": "EventBridge bus matchday",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "MatchScheduled, MatchEnded, ResultConfirmed, ResultDisputed."
+        }
+      },
+      {
+        "id": "node-scheduler",
+        "type": "serviceNode",
+        "position": {
+          "x": 1240,
+          "y": 580
+        },
+        "data": {
+          "serviceId": "eventbridge_scheduler",
+          "label": "EventBridge Scheduler (kick-off reminders)",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true
+        }
+      },
+      {
+        "id": "node-sfn",
+        "type": "serviceNode",
+        "position": {
+          "x": 1400,
+          "y": 60
+        },
+        "data": {
+          "serviceId": "step_functions",
+          "label": "Step Functions (result verification)",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "Waits with a task token for the official's decision, then updates standings or the bracket."
+        }
+      },
+      {
+        "id": "node-points",
+        "type": "serviceNode",
+        "position": {
+          "x": 1400,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "Lambda Points Calculator",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "iamRole": {
+            "id": "PointsCalculatorRole",
+            "trustPolicy": {
+              "id": "PointsCalculatorRole-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "lambda.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "PointsCalculatorRole-permissions",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:GetItem",
+                      "dynamodb:Query",
+                      "dynamodb:PutItem"
+                    ],
+                    "resources": [
+                      "arn:aws:dynamodb:::node-dynamodb"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "node-bracket",
+        "type": "serviceNode",
+        "position": {
+          "x": 1400,
+          "y": 320
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "Lambda Bracket Updater",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "iamRole": {
+            "id": "BracketUpdaterRole",
+            "trustPolicy": {
+              "id": "BracketUpdaterRole-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "lambda.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "BracketUpdaterRole-permissions",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:PutItem"
+                    ],
+                    "resources": [
+                      "arn:aws:dynamodb:::node-dynamodb"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "sqs:SendMessage"
+                    ],
+                    "resources": [
+                      "arn:aws:sqs:::node-sqs"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "node-notifier",
+        "type": "serviceNode",
+        "position": {
+          "x": 1400,
+          "y": 450
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "Lambda Notifier",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "notes": "Result emails with team names; reminders; dispute alerts.",
+          "iamRole": {
+            "id": "NotifierRole",
+            "trustPolicy": {
+              "id": "NotifierRole-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "lambda.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "NotifierRole-permissions",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "sns:Publish"
+                    ],
+                    "resources": [
+                      "arn:aws:sns:::node-sns"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "xray:PutTraceSegments"
+                    ],
+                    "resources": [
+                      "arn:aws:xray:::node-xray"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "node-sns",
+        "type": "serviceNode",
+        "position": {
+          "x": 1400,
+          "y": 580
+        },
+        "data": {
+          "serviceId": "sns",
+          "label": "SNS (result emails, filtered by team)",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true
+        }
+      },
+      {
+        "id": "node-cloudwatch",
+        "type": "serviceNode",
+        "position": {
+          "x": 320,
+          "y": 730
+        },
+        "data": {
+          "serviceId": "cloudwatch",
+          "label": "CloudWatch (dashboard, 13 alarms)",
+          "category": "Management & Governance",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true
+        }
+      },
+      {
+        "id": "node-xray",
+        "type": "serviceNode",
+        "position": {
+          "x": 480,
+          "y": 730
+        },
+        "data": {
+          "serviceId": "xray",
+          "label": "X-Ray tracing",
+          "category": "Developer Tools",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true
+        }
+      },
+      {
+        "id": "node-secrets",
+        "type": "serviceNode",
+        "position": {
+          "x": 640,
+          "y": 730
+        },
+        "data": {
+          "serviceId": "secrets_manager",
+          "label": "Secrets Manager (DB credentials)",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true
+        }
+      },
+      {
+        "id": "node-kms",
+        "type": "serviceNode",
+        "position": {
+          "x": 800,
+          "y": 730
+        },
+        "data": {
+          "serviceId": "kms",
+          "label": "KMS key (RDS, DynamoDB, SQS, SNS)",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Multi-AZ",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-users-waf",
+        "source": "node-users",
+        "target": "node-waf",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 2000,
+          "stepNumber": 1
+        }
+      },
+      {
+        "id": "e-waf-apigw",
+        "source": "node-waf",
+        "target": "node-apigw",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 2000,
+          "stepNumber": 2
+        }
+      },
+      {
+        "id": "e-apigw-authorizer",
+        "source": "node-apigw",
+        "target": "node-authorizer",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 1000,
+          "relationship": "authorization",
+          "stepNumber": 3
+        }
+      },
+      {
+        "id": "e-authorizer-rds",
+        "source": "node-authorizer",
+        "target": "node-rds",
+        "type": "custom",
+        "data": {
+          "protocol": "SQL",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 1000
+        }
+      },
+      {
+        "id": "e-apigw-sqs",
+        "source": "node-apigw",
+        "target": "node-sqs",
+        "type": "custom",
+        "data": {
+          "protocol": "Message",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 1500,
+          "stepNumber": 4
+        }
+      },
+      {
+        "id": "e-sqs-scoring",
+        "source": "node-sqs",
+        "target": "node-scoring",
+        "type": "custom",
+        "data": {
+          "protocol": "Message",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 20000,
+          "stepNumber": 5
+        }
+      },
+      {
+        "id": "e-scoring-ddb-endpoint",
+        "source": "node-scoring",
+        "target": "node-ddb-endpoint",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 1000,
+          "stepNumber": 6
+        }
+      },
+      {
+        "id": "e-ddb-endpoint-dynamodb",
+        "source": "node-ddb-endpoint",
+        "target": "node-dynamodb",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 1000,
+          "stepNumber": 7
+        }
+      },
+      {
+        "id": "e-scoring-appsync",
+        "source": "node-scoring",
+        "target": "node-appsync",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500,
+          "relationship": "dependency",
+          "stepNumber": 8
+        }
+      },
+      {
+        "id": "e-appsync-users",
+        "source": "node-appsync",
+        "target": "node-users",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "event",
+          "isCriticalDependency": false,
+          "timeoutMs": 2000,
+          "signalType": "outbound_response",
+          "stepNumber": 9
+        }
+      },
+      {
+        "id": "e-scoring-eventbridge",
+        "source": "node-scoring",
+        "target": "node-eventbridge",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-sqs-dlq",
+        "source": "node-sqs",
+        "target": "node-dlq",
+        "type": "custom",
+        "data": {
+          "protocol": "Message",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-eventbridge-sfn",
+        "source": "node-eventbridge",
+        "target": "node-sfn",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-sfn-points",
+        "source": "node-sfn",
+        "target": "node-points",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-sfn-bracket",
+        "source": "node-sfn",
+        "target": "node-bracket",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-points-dynamodb",
+        "source": "node-points",
+        "target": "node-dynamodb",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-bracket-sqs",
+        "source": "node-bracket",
+        "target": "node-sqs",
+        "type": "custom",
+        "data": {
+          "protocol": "Message",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-eventbridge-notifier",
+        "source": "node-eventbridge",
+        "target": "node-notifier",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-scheduler-eventbridge",
+        "source": "node-scheduler",
+        "target": "node-eventbridge",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500,
+          "relationship": "dependency"
+        }
+      },
+      {
+        "id": "e-notifier-sns",
+        "source": "node-notifier",
+        "target": "node-sns",
+        "type": "custom",
+        "data": {
+          "protocol": "Message",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-apigw-alb",
+        "source": "node-apigw",
+        "target": "node-alb",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTP",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 2000
+        }
+      },
+      {
+        "id": "e-alb-fixtures",
+        "source": "node-alb",
+        "target": "node-fixtures",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTP",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 2000
+        }
+      },
+      {
+        "id": "e-fixtures-rds",
+        "source": "node-fixtures",
+        "target": "node-rds",
+        "type": "custom",
+        "data": {
+          "protocol": "SQL",
+          "interactionType": "synchronous",
+          "isCriticalDependency": true,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-fixtures-eventbridge",
+        "source": "node-fixtures",
+        "target": "node-eventbridge",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-fixtures-secrets",
+        "source": "node-fixtures",
+        "target": "node-secrets",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-users-cloudfront",
+        "source": "node-users",
+        "target": "node-cloudfront",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 2000
+        }
+      },
+      {
+        "id": "e-cloudfront-s3",
+        "source": "node-cloudfront",
+        "target": "node-s3",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-users-cognito",
+        "source": "node-users",
+        "target": "node-cognito",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500,
+          "relationship": "authorization"
+        }
+      },
+      {
+        "id": "e-scoring-nat",
+        "source": "node-scoring",
+        "target": "node-nat",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-nat-igw",
+        "source": "node-nat",
+        "target": "node-igw",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-autoscaling-scoring",
+        "source": "node-autoscaling",
+        "target": "node-scoring",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500,
+          "relationship": "manages"
+        }
+      },
+      {
+        "id": "e-autoscaling-fixtures",
+        "source": "node-autoscaling",
+        "target": "node-fixtures",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500,
+          "relationship": "manages"
+        }
+      },
+      {
+        "id": "e-scoring-cloudwatch",
+        "source": "node-scoring",
+        "target": "node-cloudwatch",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-fixtures-cloudwatch",
+        "source": "node-fixtures",
+        "target": "node-cloudwatch",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-scoring-xray",
+        "source": "node-scoring",
+        "target": "node-xray",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-notifier-xray",
+        "source": "node-notifier",
+        "target": "node-xray",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-scoring-kms",
+        "source": "node-scoring",
+        "target": "node-kms",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      },
+      {
+        "id": "e-fixtures-kms",
+        "source": "node-fixtures",
+        "target": "node-kms",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false,
+          "timeoutMs": 1500
+        }
+      }
+    ],
+    "scenario": {
+      "id": "matchday-score-goal",
+      "name": "Scorekeeper records a goal",
+      "method": "POST",
+      "path": "/tournaments/1/matches/52/events",
+      "startNodeId": "node-users",
+      "trafficLevel": "normal"
+    },
+    "simulationResult": null,
+    "activeFailures": [],
+    "activeLabReference": null,
+    "activeChallengeId": null,
+    "challengeResult": null,
+    "appMode": "design",
+    "selectedNodeId": null,
+    "selectedEdgeId": null,
+    "activeStepIndex": null,
+    "playbackSpeed": 1,
+    "highlightTaskFlow": false,
+    "showNaclSideColumn": false,
+    "viewport": null
+  }
+}

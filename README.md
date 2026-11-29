@@ -105,4 +105,6 @@ emails the team.
 - [docs/runbook.md](docs/runbook.md): what to do when an alarm fires or something looks wrong
 - [docs/status.md](docs/status.md): what runs on AWS, test results, what is next
 - [docs/proposal.md](docs/proposal.md): the project proposal, revised 28 Nov 2026
+- [docs/panel-qa.md](docs/panel-qa.md): likely panel questions and how to answer them
+- [docs/simulator/](docs/simulator/README.md): the architecture in the course's Cloud Architecture Lab simulator (JSON + screenshots)
 - [docs/claude-code-guide.md](docs/claude-code-guide.md): the plan used to finish the project with Claude Code
