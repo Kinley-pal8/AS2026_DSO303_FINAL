@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TournamentData } from "@/components/tournament-data";
 import { ListSkeleton } from "@/components/skeletons";
 
-export const metadata: Metadata = { title: "Staff console — MatchDay Live", robots: { index: false } };
+export const metadata: Metadata = { title: "Staff console - MatchDay Live", robots: { index: false } };
 
 export default function ConsoleLayout({ children }: { children: React.ReactNode }) {
   return (

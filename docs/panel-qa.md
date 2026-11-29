@@ -1,4 +1,4 @@
-# MatchDay Live — panel Q&A
+# MatchDay Live - panel Q&A
 
 Prepared 29 Nov 2026 for the presentation on 1 Dec 2026.
 

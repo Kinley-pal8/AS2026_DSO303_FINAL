@@ -22,7 +22,7 @@ const barlowCondensed = localFont({
   ],
 });
 
-const TITLE = "MatchDay Live — live scores";
+const TITLE = "MatchDay Live - live scores";
 const DESCRIPTION = "Live scores, group tables and knockouts";
 
 // Absolute base for share-image URLs: NEXT_PUBLIC_SITE_URL at build time (the CloudFront address),

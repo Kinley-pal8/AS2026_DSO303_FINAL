@@ -90,7 +90,7 @@ state_of() { # tournament match → status|home|away|waiting(yes/no)
 print(g("status"), g("homeScore"), g("awayScore"), "yes" if "verificationToken" in i else "no", sep="|")'
 }
 
-wait_for() { # tournament match status [needToken] — poll until the Scoring Service has applied it
+wait_for() { # tournament match status [needToken] - poll until the Scoring Service has applied it
   local i s
   for i in $(seq 1 30); do
     s=$(state_of "$1" "$2")

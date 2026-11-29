@@ -4,7 +4,7 @@ import wide from "@/assets/banner-wide.webp";
 import { Sponsors } from "../sponsors";
 import { BannerTitle } from "./banner-title";
 
-const ALT = "College of Science and Technology, Royal University of Bhutan — celebrating the 25th Foundation Day";
+const ALT = "College of Science and Technology, Royal University of Bhutan - celebrating the 25th Foundation Day";
 // Breakpoint where the wider crop takes over (Tailwind's sm). The page column is max-w-xl (576px).
 const WIDE_FROM = 640;
 

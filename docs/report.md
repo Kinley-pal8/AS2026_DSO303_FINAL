@@ -1,4 +1,4 @@
-# MatchDay Live — Final Project Report
+# MatchDay Live - Final Project Report
 
 DSO303 Cloud Native Solution Design · 29 Nov 2026
 
@@ -284,7 +284,7 @@ The architecture stayed as proposed. Four changes cut cost or worked around the 
 | Deployment strategy | CodeDeploy blue/green | ECS rolling deploys with circuit-breaker rollback | CodeDeploy isn't offered on the free-plan account |
 | AWS account | AWS Academy Learner Lab | Free-plan account on promotional credits, with least-privilege roles per service | Fewer service limits, and the stacks stay up between labs |
 | Sports | Multi-sport | Football first; the rules package already supports basketball | Finish one sport well within 4 weeks |
-| Added | — | Home page listing every tournament, organizer tools (create, edit, remove, groups, knockout stages, invites), share links, follow-by-email form, laptop layout, MatchDay Live branding | Make it a platform for any organizer, not just CST |
+| Added | - | Home page listing every tournament, organizer tools (create, edit, remove, groups, knockout stages, invites), share links, follow-by-email form, laptop layout, MatchDay Live branding | Make it a platform for any organizer, not just CST |
 
 ## Challenges and lessons learned
 
