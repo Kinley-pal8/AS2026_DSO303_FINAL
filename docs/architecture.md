@@ -91,10 +91,36 @@ traffic is logged by VPC Flow Logs.
 | Standings computed again from all confirmed results | Idempotent: a retried Points Calculator gives the same table |
 | Static web app + AppSync | No web servers to run; one subscription per screen keeps a tournament live |
 | Fixtures in RDS, live state in DynamoDB | Relational data with constraints vs. millisecond writes at burst (database per service) |
+| Scoring on ECS Fargate, not EKS (changed 28 Nov) | Same image and autoscaling (2–6) for about half the cost and fewer moving parts; the Kubernetes manifests stay in `k8s/` |
+| ECS rolling deploys with automatic rollback | CodeDeploy blue/green is not offered on the free-plan account; the deployment circuit breaker rolls back failed tasks |
+| One deployment, many tournaments | Each tournament has its own link (`/?t=<id>`); the home page at `/` lists them all |
+| Authorizer decisions cached 5 minutes per token | Fewer database reads; after creating a tournament the console fetches a fresh token (refresh token) so the new role counts at once |
+
+## Web app
+
+A static Next.js export on S3 behind CloudFront. It holds no data: `/config.json` tells it where the
+REST API, AppSync and Cognito are. A CloudFront Function maps folder paths (`/console/`) to their
+`index.html`.
+
+| Address | Shows |
+|---|---|
+| `/` | The MatchDay Live home page: every tournament (on now, upcoming, finished) |
+| `/?t=<id>`, `/matches/`, `/groups/`, `/knockouts/` | One tournament's live page, matches, group tables and bracket. The chosen tournament is remembered for the browser tab; the Live tab and logo keep `?t=` so a refresh stays put |
+| `/console/` | Staff sign-in (Cognito). Without a tournament: the tournaments dashboard (share links, edit, remove) and Run a tournament. With `?t=<id>`: scoring and verification for that tournament |
+
+Organizer-made knockout matches get bracket labels (SF1, SF2, FINAL…) in kickoff order when the data
+loads, so the knockouts page places them; imported tournaments carry their own labels and advance
+teams automatically (Bracket Updater). CST tournaments (and local mode) keep the Silver Jubilee
+logo, artwork, sponsors, team logos and intro; every other tournament uses the MatchDay Live logo and
+a generated banner. Laptops (1024 px and wider) get tabs in the header and two-column layouts;
+phones keep the single column and bottom tab bar.
 
 ## What came from the CST app
 
 The public screens (`web/src/components`, `web/src/lib/tournament.ts`, team names and logos) are the
-CST app's, unchanged apart from: data loading (`tournament-provider.tsx`, `tournament-data.tsx`,
-`lib/live/*`) and the rule that unverified results stay out of the standings. The CST admin console
-and its Supabase back end were not carried over.
+CST app's. Changes: data loading (`tournament-provider.tsx`, `tournament-data.tsx`, `lib/live/*`),
+the rule that unverified results stay out of the standings, the laptop layout, showing only the
+groups and knockout rounds a tournament uses, and keeping the CST branding to CST tournaments. New:
+the home page (`components/home`), the staff console's dashboard and organizer tools
+(`app/console`), and the follow-a-team form (`components/match-sheet/follow-team.tsx`). The CST admin
+console and its Supabase back end were not carried over.

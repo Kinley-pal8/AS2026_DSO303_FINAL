@@ -9,7 +9,11 @@ everything behind them is rebuilt on AWS. Read README.md, docs/architecture.md a
 
 The final presentation is on 30 Nov. Follow the "Fast track" section of docs/claude-code-guide.md:
 get the existing design deployed and demoable on AWS, fix only what blocks that, and add no new
-features. Code freeze at 5 PM on 29 Nov. Local mode (`npm run web:dev`) must keep working as the backup. The marking scheme and the FR demo
+features. Code freeze at 5 PM on 29 Nov. Local mode (`npm run web:dev`) must keep working as the backup.
+
+Deployed: all 9 stacks in the free-plan account, us-east-1, AWS CLI profile `matchday` (the shell's
+default profile points at a local emulator, so always use `AWS_PROFILE=matchday`). Site:
+https://d2p1j3on3153ta.cloudfront.net. What runs and what passed: docs/status.md. The marking scheme and the FR demo
 list are in the guide ("Where the 35 marks come from"): functional requirements are 10 of the 35 marks.
 
 ## Commands
@@ -17,7 +21,7 @@ list are in the guide ("Where the 35 marks come from"): functional requirements 
 ```bash
 npm install
 npm run build                 # packages/rules, packages/platform, services
-npm test                      # rules, scoring, lambdas, web — must stay green
+npm test                      # rules, scoring, lambdas, web (27 tests) — must stay green
 npm run web:dev               # local mode at http://localhost:3000 (no AWS), staff console at /console
 cd infra && npx cdk synth     # must succeed after any infra change
 cd infra && npx cdk diff      # before every deploy
@@ -59,7 +63,9 @@ Typecheck a workspace: `cd <workspace> && npx tsc --noEmit -p .`. Lint the web a
 | `k8s/scoring` | EKS manifests from the original design; not deployed |
 | `pipeline` | buildspec.yml (tests, images, ECS image definitions) |
 | `web/src/lib/live` | Data layer: config, AppSync client, AWS/local sources, auth |
-| `web/src/app/console` | Staff console (scorekeeper + official) |
+| `web/src/app/console` | Staff console: dashboard (share, edit, remove), organizer tools, scoring |
+| `web/src/components/home` | Home page at `/` (all tournaments) |
+| `scripts/demo.sh` | Demo helper against the deployed stack |
 | `data/cst-2026.json` | Seed tournament |
 | `docs/` | setup, api, runbook, architecture, status |
 

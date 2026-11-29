@@ -1,92 +1,108 @@
 # MatchDay Live
 
-Cloud-native tournament scoring on AWS: live scores, verified results and automatic standings for
-football and basketball tournaments. DSO303 Cloud Native Solution Design final project.
+Cloud-native tournament platform on AWS: live scores on every screen, results verified by an
+official, and standings and brackets that update themselves. DSO303 Cloud Native Solution Design
+final project.
 
-The fan-facing screens (live score, matches, group tables, knockout bracket, match sheet) come from
-the group's earlier **CST Silver Jubilee Departmental Football Tournament** app
-([NamgyelHuk708/cst-tournament](https://github.com/NamgyelHuk708/cst-tournament), Next.js on Vercel +
-Supabase). This project keeps those screens and rebuilds everything behind them on AWS.
+**Live site:** https://d2p1j3on3153ta.cloudfront.net (while the AWS stacks are deployed)
+
+The fan screens (live score, matches, group tables, knockout bracket, match details) come from the
+group's earlier **CST Silver Jubilee Departmental Football Tournament** app
+([NamgyelHuk708/cst-tournament](https://github.com/NamgyelHuk708/cst-tournament)). This project
+keeps those screens and rebuilds everything behind them on AWS, then turns them into a platform any
+organizer can use.
+
+## What it does
+
+| Who | What they can do | Where |
+|---|---|---|
+| Anyone | See every tournament (on now, upcoming, finished) | Home page, `/` |
+| Fans | Follow one tournament live: scores, matches, group tables, knockouts; get result emails for a team | `/?t=<id>` (each tournament has its own link) |
+| Organizers | Create a tournament (sport, dates, points), add teams in groups, add group and knockout matches, invite staff, edit or remove their tournaments | `/console` → Run a tournament |
+| Scorekeepers | Record goals and cards from a phone, end halves and the match | `/console` |
+| Officials | Approve or dispute each result; only approved results count | `/console` |
+
+Football is supported today. The rules package already has basketball; its screens are the next
+step. CST tournaments keep the Silver Jubilee look (logo, artwork, sponsors); every other tournament
+uses the MatchDay Live look.
 
 ## How it fits together
 
 ```
-Scorekeeper phone ──POST──► API Gateway ──► SQS FIFO (one group per match) ──► Scoring Service (ECS Fargate, 2–6 tasks)
-                                │                                                   │  DynamoDB MatchState / MatchEvents
-                                │                                                   ├─► AppSync publishChange ──► every screen (WebSocket)
-                                │                                                   └─► EventBridge MatchEnded
-                                │                                                          └─► Step Functions: ask official → wait (task token)
-                                │                                                                 ├─ approve → Points Calculator / Bracket Updater (Lambda)
-                                │                                                                 └─ dispute → back to the scorekeeper
-                                ├──► VPC link v2 → internal ALB → Fixtures Service (ECS Fargate) → RDS PostgreSQL
-                                └──► DynamoDB (standings, brackets)
+Scorekeeper ──POST──► API Gateway (+ Lambda authorizer, WAF)
+                        ├──► SQS FIFO (one group per match) ──► Scoring Service (ECS Fargate, 2–6 tasks)
+                        │                                          ├─► DynamoDB MatchState / MatchEvents
+                        │                                          ├─► AppSync publishChange ──► every open screen (WebSocket)
+                        │                                          └─► EventBridge MatchEnded
+                        │                                                └─► Step Functions: wait for the official
+                        │                                                      ├─ approve → Points Calculator / Bracket Updater (Lambda)
+                        │                                                      │            → Notifier (Lambda) → SNS result emails
+                        │                                                      └─ dispute → back to the scorekeeper
+                        └──► VPC link v2 → internal ALB → Fixtures Service (ECS Fargate) → RDS PostgreSQL
 Fans ──► CloudFront + WAF ──► S3 (static web app) · AppSync (live) · API Gateway (fixtures)
 ```
 
-More: [docs/architecture.md](docs/architecture.md).
+Diagrams and design decisions: [docs/architecture.md](docs/architecture.md).
+
+## Repository layout
 
 | Folder | What | Runs on |
 |---|---|---|
-| `packages/rules` | Sport rules as config, match lifecycle, standings, bracket. Pure TypeScript, shared by everything | – |
-| `packages/platform` | DynamoDB keys, AppSync publishing (SigV4), JSON logs and EMF metrics | – |
-| `services/fixtures` | Tournaments, teams, fixtures, staff memberships, follows | ECS Fargate + RDS |
-| `services/scoring` | SQS worker: validates and applies score commands | ECS Fargate |
-| `lambdas` | Points Calculator, Bracket Updater, Notifier, API authorizer | Lambda |
-| `infra` | AWS CDK app: 10 stacks, every resource as code | CloudFormation |
-| `k8s/scoring` | Deployment, HPA, PodDisruptionBudget (EKS design, not deployed) | – |
-| `pipeline` | CodeBuild build spec (tests, images, ECS image definitions) | CodePipeline |
-| `web` | Next.js static export: public screens + staff console | S3 + CloudFront |
-| `data/cst-2026.json` | The CST tournament (33 teams, 68 matches, 20 real results) as seed data | – |
+| `packages/rules` | Sport rules as config, match lifecycle, standings, bracket. Pure TypeScript, unit tested | – |
+| `packages/platform` | DynamoDB keys, AppSync publishing (SigV4), JSON logs, EMF metrics | – |
+| `services/fixtures` | Tournaments, teams, matches, staff memberships, follows (REST, Express) | ECS Fargate + RDS |
+| `services/scoring` | SQS worker: validates and applies score commands; the only writer of match state | ECS Fargate |
+| `lambdas` | API authorizer, Points Calculator, Bracket Updater, Notifier | Lambda |
+| `infra` | AWS CDK app: 9 stacks (10 with the pipeline), every resource as code | CloudFormation |
+| `web` | Next.js static export: home page, tournament screens, staff console | S3 + CloudFront |
+| `k8s/scoring` | Kubernetes manifests from the original EKS design (not deployed, see [k8s/README.md](k8s/README.md)) | – |
+| `pipeline` | CodeBuild build spec: tests, images, ECS image definitions | CodePipeline |
+| `scripts/demo.sh` | Demo helper for the presentation (import, play, approve, follow, 403 check) | your terminal |
+| `data/cst-2026.json` | The CST tournament (33 teams, 68 matches) as seed data | – |
+| `docs` | Setup, API, runbook, architecture, status, proposal | – |
 
 ## Run it locally (no AWS needed)
 
 ```bash
 npm install
-npm run web:dev          # http://localhost:3000, and the staff console at /console
+npm run web:dev          # http://localhost:3000, staff console at /console
 ```
 
-Without `/config.json` the web app runs in **local mode**: the CST seed data, with staff actions
+Without AWS settings the web app runs in **local mode**: the CST tournament, with staff actions
 applied in the browser by the same `@matchday/rules` code the Scoring Service uses. Open `/console`
-in one tab and `/` in another to watch a score change live.
-
-The Fixtures Service against a local PostgreSQL:
-
-```bash
-createdb matchday
-cd services/fixtures
-npm run seed            # migrations + the CST tournament
-npm run dev             # http://localhost:8080/tournaments/1/snapshot
-```
+in one tab and `/` in another to watch a score change live. This is also the demo backup.
 
 ## Test
 
 ```bash
-npm run build           # shared packages and services
-npm test                # rules, scoring, lambdas, web (26 tests)
-npm run synth           # all CDK stacks (needs AWS credentials, or see docs/setup.md)
+npm run build            # shared packages and services
+npm test                 # rules, scoring, lambdas, web: 27 tests
+cd infra && npx cdk synth
 ```
 
 ## Deploy to AWS
 
-See [docs/setup.md](docs/setup.md). Short version:
+Step by step in [docs/setup.md](docs/setup.md). Short version, with the `matchday` AWS profile:
 
 ```bash
-cd infra
-npx cdk bootstrap
-npx cdk deploy MatchDay-Network MatchDay-Data MatchDay-Auth MatchDay-Registry MatchDay-Integration
-# push the first images (docs/setup.md, step 4), then:
-npx cdk deploy MatchDay-Compute MatchDay-Api MatchDay-Frontend MatchDay-Monitoring
+export AWS_PROFILE=matchday
+(cd infra && npx cdk bootstrap)
+(cd infra && npx cdk deploy MatchDay-Network MatchDay-Data MatchDay-Auth MatchDay-Registry MatchDay-Integration)
+# build and push both images to ECR (docs/setup.md, step 4), then:
+npm run web:build
+(cd infra && npx cdk deploy MatchDay-Compute MatchDay-Api MatchDay-Frontend MatchDay-Monitoring)
 ```
 
-**Cost:** about USD 0.29/hour while Compute and Api are up. Destroy them after every work session:
-`npm run destroy:compute -w infra`. Data, images and the pipeline cost almost nothing idle.
+**Cost:** about USD 0.14 an hour with everything deployed. Destroy Compute and Api after every work
+session (`npm run destroy:compute -w infra`); the rest costs little while idle. A USD 20 budget alert
+emails the team.
 
 ## Documentation
 
-- [docs/setup.md](docs/setup.md): deploy guide, first run, Learner Lab notes
+- [docs/setup.md](docs/setup.md): deploy guide, demo accounts, demo script, Learner Lab notes
 - [docs/api.md](docs/api.md): REST and GraphQL reference
-- [docs/runbook.md](docs/runbook.md): what to do when an alarm fires
 - [docs/architecture.md](docs/architecture.md): diagrams and design decisions
-- [docs/status.md](docs/status.md): what works, what is left, by week
-- [docs/proposal.md](docs/proposal.md): the approved project proposal and design
-- [docs/claude-code-guide.md](docs/claude-code-guide.md): step-by-step prompts for finishing the project with Claude Code
+- [docs/runbook.md](docs/runbook.md): what to do when an alarm fires or something looks wrong
+- [docs/status.md](docs/status.md): what runs on AWS, test results, what is next
+- [docs/proposal.md](docs/proposal.md): the project proposal, revised 28 Nov 2026
+- [docs/claude-code-guide.md](docs/claude-code-guide.md): the plan used to finish the project with Claude Code

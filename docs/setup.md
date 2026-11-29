@@ -1,14 +1,22 @@
 # Setup guide
 
-## 0. Before Week 1: check the AWS account
+## 0. The AWS account
 
-Ask the tutor which account the group deploys to, and check these limits first. They decide the plan.
+The project runs in an AWS **free-plan account** (paid from promotional credits), in us-east-1. The
+CLI uses a profile named `matchday` (an IAM user with an access key; never the root user's keys):
 
-| Check | How | If it fails |
+```bash
+aws configure --profile matchday      # region us-east-1, output json
+export AWS_PROFILE=matchday
+aws sts get-caller-identity           # must show the real 12-digit account
+```
+
+| Check | How | Result in our account / if it fails |
 |---|---|---|
-| Can create IAM roles | `aws iam create-role` with a test trust policy | AWS Academy Learner Lab blocks this. CDK creates a role for almost every resource, so the CDK app needs a LabRole mode (see "Learner Lab" below) |
-| CodeCommit / CodeStar connections | Console → Developer Tools → Connections | Build and deploy from CodeBuild started by hand |
-| Budget alert | Billing → Budgets: USD 5, 10, 20 alerts | – |
+| Can create IAM roles | `aws iam create-role` with a test trust policy | Yes. Learner Lab blocks this; see "Learner Lab" below |
+| CodeDeploy available | Free plan: not offered ("needs a subscription") | Both ECS services use rolling deploys with automatic rollback instead of CodeDeploy blue/green |
+| Credits left | `aws freetier get-account-plan-state` | – |
+| Budget alert | Billing → Budgets | `matchday-limit`: USD 20 a month, before credits, emails at 5, 10, 15 and 20 |
 
 ## 1. Tools
 
@@ -73,11 +81,55 @@ aws ecs describe-services --cluster matchday --services fixtures scoring --query
 aws logs tail /matchday/scoring --since 10m
 ```
 
-## 5. Load the demo tournaments
+After deploying the Monitoring and Integration stacks, AWS emails `alertEmail` to confirm the SNS
+subscriptions: click "Confirm subscription" or alarms will not arrive.
 
-1. Open the site (`SiteUrl` output) → `/console` → create an account and confirm it.
-2. Import the CST tournament with your token (the console's sign-in stores it in sessionStorage; or
-   use `aws cognito-idp initiate-auth`):
+### Updating a service later (without the pipeline)
+
+Build and push the image again as above (`:latest`), then roll the service; ECS replaces the tasks
+one by one and rolls back by itself if the new ones fail their health check:
+
+```bash
+aws ecs update-service --cluster matchday --service fixtures --force-new-deployment
+aws ecs describe-services --cluster matchday --services fixtures --query 'services[0].deployments[0].rolloutState'
+```
+
+Web app changes only need `npm run web:build` and `npx cdk deploy MatchDay-Frontend` (the URL stays
+the same). Press Ctrl+Shift+R in the browser to load the new version.
+
+### Fixes the first deploy needed (already in the code)
+
+- CodeDeploy is not offered on the free plan: rolling ECS deploys instead.
+- New accounts have no API Gateway CloudWatch Logs role: the Api stack creates it (`cloudWatchRole`).
+- CloudFront serves `/console/` as `console/index.html` through a small CloudFront Function.
+- The AWS WAF common rule set blocks bodies over 8 KB, which stopped tournament imports: that one
+  rule only counts on the API's web ACL.
+- AppSync list queries returned JSON encoded twice: the resolver returns the items as they are.
+
+## 5. Accounts and tournaments
+
+**Staff accounts.** Anyone can create an account at `/console` (Cognito emails a code). For the demo,
+three accounts were created with the admin CLI, so no email is needed; their passwords live in
+`~/matchday-demo-accounts.txt` (one `email password` line each: scorekeeper, official, organizer),
+outside the repository:
+
+```bash
+POOL=<UserPoolId output of MatchDay-Auth>
+aws cognito-idp admin-create-user --user-pool-id $POOL --username organizer@matchday.demo \
+  --user-attributes Name=email,Value=organizer@matchday.demo Name=email_verified,Value=true --message-action SUPPRESS
+aws cognito-idp admin-set-user-password --user-pool-id $POOL --username organizer@matchday.demo --password '<10+ characters>' --permanent
+```
+
+**A tournament from the website.** Sign in at `/console` → Run a tournament → create it (sport,
+dates, points) → add teams with their group → add group matches, then knockout matches (semi-finals,
+final) once the teams are known → invite a scorekeeper and an official by email. The tournament
+switches to its own link, `/?t=<id>`; the dashboard has a "Copy share link" button for fans.
+Organizers can edit (name, dates; points until the first match) or remove their tournaments.
+
+**Result emails.** On any match's details panel, "Get result emails": pick a team, enter an email,
+then confirm the email AWS sends. Every approved result for that team arrives by email.
+
+**The CST tournament** (import with a token, or `scripts/demo.sh import`):
 
 ```bash
 curl -X POST "$API_URL/tournaments/import" -H "Authorization: $ID_TOKEN" -H "content-type: application/json" --data @data/cst-2026.json
@@ -86,7 +138,7 @@ curl -X POST "$API_URL/tournaments/import" -H "Authorization: $ID_TOKEN" -H "con
 The import publishes one `MatchScheduled` per fixture; the Scoring Service creates each match's live
 state and the Notifier schedules reminders.
 
-3. Invite a scorekeeper and an official (they sign up first):
+Invite a scorekeeper and an official (they create their account first):
 
 ```bash
 curl -X POST "$API_URL/tournaments/1/members" -H "Authorization: $ID_TOKEN" -H "content-type: application/json" -d '{"email":"scorer@example.com","role":"scorekeeper"}'

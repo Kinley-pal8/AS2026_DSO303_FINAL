@@ -9,9 +9,9 @@ What exists in this repository, checked against the proposal's requirements and 
 | Sport rules, lifecycle, standings, bracket (`packages/rules`) | Done, 9 tests |
 | Scoring Service: SQS worker, optimistic locking, duplicates, verification token, assignments | Done, 8 tests (in-memory store) |
 | Lambdas: authorizer policy, Points Calculator, Bracket Updater, Notifier | Done, 5 tests |
-| Fixtures Service: tournaments, members, teams, fixtures, snapshot, follow, import | Done; run against PostgreSQL 16 with the CST seed |
-| CDK: 10 stacks | `cdk synth` passes |
-| Web: CST public screens on the new data layer, static export, staff console | Done; local mode checked in headless Chrome (score → live screen, end → approve) |
+| Fixtures Service: tournaments (create, edit, remove), members, teams, fixtures, snapshot, follow, import | Done; edit and remove checked against PostgreSQL in Docker (12 checks) |
+| CDK: 9 stacks (10 with the pipeline) | `cdk synth` passes |
+| Web: home page, CST public screens on the new data layer, staff console with dashboard and organizer tools, follow form | Done, 5 tests; checked in headless Firefox against AWS at laptop and phone sizes |
 
 ## Running on AWS (first deploy, 28–29 Nov)
 
@@ -43,20 +43,26 @@ needed a function to serve `page/index.html`; the API WAF 8 KB body rule blocked
 counted); AppSync list queries returned JSON encoded twice.
 
 Known behaviour: API Gateway caches each authorizer decision for 5 minutes per token, so a newly
-invited member (or an organizer who just created a tournament) should sign in again before acting.
-
+invited member should sign in again before acting (after creating a tournament the console does this
+by itself).
 
 Not yet checked on AWS: the dashboard's latency metric (ECS log metrics).
 
-## Left to do, by week
+## Changes from the proposal
 
-**Week 2 (MVP):** X-Ray SDK in both services (the daemon sidecar and
-Lambda tracing are in place); "undo last event" for scorekeepers. (Organizer screens done on 29 Nov:
-`/console` → "Run a tournament" creates a football tournament, adds teams and matches, invites
-staff; `scripts/demo.sh` covers the same from a terminal.)
+- Scoring Service on ECS Fargate instead of EKS (cost, simplicity); manifests kept in `k8s/`.
+- ECS rolling deploys with rollback instead of CodeDeploy blue/green (not on the free plan).
+- Deployed to a free-plan account instead of Learner Lab, with least-privilege roles per service.
+- Football first; basketball and other sports next.
+- Added beyond the proposal: home page, organizer tools (create, edit, remove, groups and knockout
+  stages, invites), share links, follow form, laptop layout, MatchDay Live branding.
 
-**Week 3:** basketball screens (rules and scoring already support it; the CST screens are
-football-shaped: halves, cards); k6 load test script. (Follow-a-team form on the match details panel done on 29 Nov.)
+## Next steps (not built)
 
-**Week 4:** task-stop resilience demo, dashboard tuning, report diagrams, Pricing Calculator
-estimate, `useLabRole` if the account needs it.
+- Automatic advancement for organizer-made tournaments ("winner of group A", "winner of SF1"); today
+  organizers add knockout matches once the teams are known. Imported tournaments already advance.
+- Basketball and other sports' screens (the rules package supports basketball).
+- A platform admin role (`/admin`) that can manage every tournament.
+- Edit or delete single teams and matches.
+- CI/CD pipeline run end to end (code in `infra/lib/pipeline-stack.ts`, `pipeline/`).
+- X-Ray SDK in both services, "undo last event", k6 load test, custom domain.
