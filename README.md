@@ -1,5 +1,7 @@
 # MatchDay Live
 
+[![CI](https://github.com/Kinley-pal8/AS2026_DSO303_FINAL/actions/workflows/ci.yml/badge.svg)](https://github.com/Kinley-pal8/AS2026_DSO303_FINAL/actions/workflows/ci.yml)
+
 Cloud-native tournament platform on AWS: live scores on every screen, results verified by an
 official, and standings and brackets that update themselves. DSO303 Cloud Native Solution Design
 final project.
@@ -57,6 +59,7 @@ Diagrams and design decisions: [docs/architecture.md](docs/architecture.md).
 | `web` | Next.js static export: home page, tournament screens, staff console | S3 + CloudFront |
 | `k8s/scoring` | Kubernetes manifests from the original EKS design (not deployed, see [k8s/README.md](k8s/README.md)) | – |
 | `pipeline` | CodeBuild build spec: tests, images, ECS image definitions | CodePipeline |
+| `.github/workflows` | CI on every push: build, tests, web lint, `cdk synth` (no AWS access) | GitHub Actions |
 | `scripts/demo.sh` | Demo helper for the presentation (import, play, approve, follow, 403 check) | your terminal |
 | `data/cst-2026.json` | The CST tournament (33 teams, 68 matches) as seed data | – |
 | `docs` | Setup, API, runbook, architecture, status, final report | – |
