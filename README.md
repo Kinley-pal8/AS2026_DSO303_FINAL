@@ -109,4 +109,5 @@ emails the team.
 - [docs/status.md](docs/status.md): what runs on AWS, test results, what is next
 - [docs/report.md](docs/report.md): the final project report
 - [docs/panel-qa.md](docs/panel-qa.md): likely panel questions and how to answer them
+- [docs/study-notes.md](docs/study-notes.md): study notes: how the project is built and what to understand
 - [docs/simulator/](docs/simulator/README.md): the architecture in the course's Cloud Architecture Lab simulator (JSON + screenshots)
