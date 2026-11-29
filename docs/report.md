@@ -2,6 +2,8 @@
 
 DSO303 Cloud Native Solution Design · 29 Nov 2026
 
+**Team:** Yonten Kinley Tenzin · Sonam Tenzin · Kinley Palden · Tandin Om
+
 ## Executive summary
 
 MatchDay Live is a cloud-native AWS platform for tournament live scores, verified results and automatic standings. It runs on AWS in us-east-1 as 9 CDK stacks, and all 11 functional requirements passed a smoke test on 29 Nov 2026.
