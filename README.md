@@ -110,4 +110,5 @@ emails the team.
 - [docs/report.md](docs/report.md): the final project report
 - [docs/panel-qa.md](docs/panel-qa.md): likely panel questions and how to answer them
 - [docs/study-notes.md](docs/study-notes.md): study notes: how the project is built and what to understand
+- [docs/speaker-script.md](docs/speaker-script.md): the 15-minute presentation script, slide by slide
 - [docs/simulator/](docs/simulator/README.md): the architecture in the course's Cloud Architecture Lab simulator (JSON + screenshots)
