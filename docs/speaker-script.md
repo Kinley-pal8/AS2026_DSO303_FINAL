@@ -30,7 +30,7 @@ Before you start: the deck open in Present mode, the demo video ready in another
 >
 > We started from our own CST Silver Jubilee app. It had good screens, but one database, no verification and only one tournament. So we kept the screens and rebuilt everything behind them on AWS.
 >
-> The result, in four numbers: all 11 functional requirements pass on AWS, the whole platform is 9 CDK stacks of code, 27 unit tests pass, and we spent 9 dollars of a 20-dollar budget.
+> The result, in four numbers: all 11 functional requirements pass on AWS, the whole platform is 9 CDK stacks of code, 27 unit tests pass, and November's bill was about 17 dollars, within our 20-dollar budget and paid by credits.
 
 ### Slide 3. Architecture (1:00)
 
@@ -119,7 +119,7 @@ Before you start: the deck open in Present mode, the demo video ready in another
 
 ### Slide 12. Cost: what we spent (1:00)
 
-> So far we've spent 9 dollars and 9 cents, against a 20-dollar budget, all paid by credits.
+> November's bill was about 17 dollars, within our 20-dollar budget, and credits paid all of it. That's the whole AWS account, which also ran a second class project, so MatchDay's share is lower.
 >
 > The biggest bars are the always-on parts: the NAT gateway, the database, the load balancer and Fargate. Together they're about three quarters of the bill. Everything serverless, like Lambda, SQS, AppSync and Step Functions, costs only a few cents at our traffic.
 
@@ -127,7 +127,7 @@ Before you start: the deck open in Present mode, the demo video ready in another
 
 > On the left is what the platform would cost if we never switched it off: about 120 dollars a month, mostly the NAT gateway, Fargate and the load balancer.
 >
-> But we only ran compute when we needed it, so the whole four-week build cost under 10 dollars. Other savings: ECS instead of EKS, which would add about 73 dollars a month for the control plane alone; Fargate Spot for extra tasks; one shared NAT gateway with free endpoints for S3 and DynamoDB; and budget alerts at 5, 10, 15 and 20 dollars.
+> But we only ran compute when we needed it, so the whole four-week build stayed under 20 dollars, instead of about 110 if we'd left it on. Other savings: ECS instead of EKS, which would add about 73 dollars a month for the control plane alone; Fargate Spot for extra tasks; one shared NAT gateway with free endpoints for S3 and DynamoDB; and budget alerts at 5, 10, 15 and 20 dollars.
 >
 > In production, capacity would follow the number of live tournaments: up on match days, down when nothing is being played.
 

@@ -10,7 +10,7 @@ MatchDay Live is a cloud-native AWS platform for tournament live scores, verifie
 
 Scorekeepers record goals from a phone. Every open screen updates within seconds through an AppSync subscription. A second official must approve a result before it changes the standings, and a Step Functions workflow enforces that. Confirmed results update the group tables, move winners into the knockout bracket and email the teams' followers.
 
-The public screens come from the group's CST Silver Jubilee app. Everything behind them was rebuilt on AWS: ECS Fargate services, SQS FIFO, DynamoDB, RDS PostgreSQL, Lambda, EventBridge, Cognito, API Gateway with WAF, and CloudFront. The 4-week build cost USD 9.09 before credits, well under the USD 20 budget. The 27 unit tests pass.
+The public screens come from the group's CST Silver Jubilee app. Everything behind them was rebuilt on AWS: ECS Fargate services, SQS FIFO, DynamoDB, RDS PostgreSQL, Lambda, EventBridge, Cognito, API Gateway with WAF, and CloudFront. The November bill was about USD 17 before credits (USD 16.84 for the whole account, which also ran a second class project), within the USD 20 budget and paid by credits. The 27 unit tests pass.
 
 ## Introduction
 
@@ -53,7 +53,7 @@ All 11 functional requirements work on AWS. Results are from the 29 Nov smoke te
 | NFR3 Reliability | No event lost | SQS FIFO with a DLQ, idempotent conditional writes, ECS replaces failed tasks | Met. DLQ at 0 |
 | NFR4 Availability | 2 AZs | ECS tasks and the ALB span 2 AZs | Partly met. RDS is single-AZ to save cost |
 | NFR5 Security | Only a tournament's staff can write to it, encrypted data | Cognito, a Lambda authorizer, WAF, TLS, encryption at rest | Met |
-| NFR6 Cost | Under USD 20 | Compute destroyed between sessions | Met. USD 9.09 spent |
+| NFR6 Cost | Under USD 20 | Compute destroyed between sessions | Met. About USD 17 in November (whole account), on credits |
 
 ## Architecture
 
@@ -226,21 +226,23 @@ The pipeline is synthesized but wasn't run end to end on the free-plan account. 
 
 ## Cost
 
-The build cost USD 9.09 before credits for November (to 29 Nov), under the USD 20 budget. Promotional credits covered it, with USD 196.13 of credits left. The figures are from AWS Cost Explorer and the `matchday-limit` budget, for the whole account.
+November's bill was USD 16.84 before credits, within the USD 20 budget, and promotional credits paid all of it (about USD 188 of credits left on 30 Nov). The figures are from AWS Cost Explorer and the `matchday-limit` budget. They cover the whole account, which also ran a second class project from 29 Nov, so MatchDay's own share is lower.
 
-| Service | Cost to 29 Nov (USD) | What drives it |
+| Service | Cost, 1 to 30 Nov (USD) | What drives it |
 | --- | --- | --- |
-| EC2 - Other | 2.82 | The NAT gateway's hours and data |
-| RDS | 1.54 | db.t3.micro PostgreSQL |
-| Elastic Load Balancing | 1.19 | The internal ALB for Fixtures |
-| ECS (Fargate) | 1.17 | 4 small tasks while running |
-| EC2 - Compute | 0.70 | Instance hours on the account |
-| VPC | 0.60 | Public IPv4 addresses |
-| API Gateway | 0.52 | Requests and the VPC link |
-| WAF | 0.34 | 2 web ACLs and rules |
-| DynamoDB | 0.12 | On-demand reads and writes |
-| Everything else | 0.09 | KMS, Secrets Manager, S3, AppSync, EventBridge, CloudFront, SES, CloudWatch, ECR |
-| **Total** | **9.09** | |
+| EC2 - Other | 4.88 | NAT gateway hours and data |
+| RDS | 2.86 | db.t4g.micro PostgreSQL |
+| Elastic Load Balancing | 2.70 | Load balancers (MatchDay's internal ALB, and the other project's) |
+| ECS (Fargate) | 2.31 | Small tasks while running |
+| VPC | 1.26 | Public IPv4 addresses |
+| EC2 - Compute | 1.17 | Instance hours on the account |
+| WAF | 0.77 | Web ACLs and rules |
+| API Gateway | 0.53 | Requests and the VPC link |
+| DynamoDB | 0.13 | On-demand reads and writes |
+| Everything else | 0.23 | Secrets Manager, KMS, CodePipeline, S3, AppSync, EventBridge, CloudFront, CloudWatch, ECR |
+| **Total** | **16.84** | |
+
+**If MatchDay ran all month.** At approximate us-east-1 on-demand prices, leaving every stack on would cost about USD 120 a month: NAT gateway 33, Fargate (4 small tasks, half on Spot) 23, internal load balancer 22, WAF 16, RDS 14, IPv4 addresses, KMS, Secrets Manager and CloudWatch 10, and serverless services about 2. Running compute only for work sessions kept the 4-week build under USD 20, against about USD 110 if it had been left on.
 
 **Cost controls**
 
@@ -305,7 +307,7 @@ Testing with real users then found product bugs: a new organizer's console opene
 - Deploy early. Account limits and service defaults only show up on a real deploy.
 - Keep logic in a pure, tested package. The rules never broke during the AWS work.
 - A queue in front of the only writer made concurrency simple: ordering, retries and duplicates were solved once.
-- Cost discipline is a habit. Destroying compute after each session kept a 4-week build under USD 10.
+- Cost discipline is a habit. Destroying compute after each session kept a 4-week build under USD 20, against about USD 110 if left on.
 - Cache with care. The 5-minute authorizer cache meant a newly invited user had to refresh their token.
 
 ## Limitations and future work
@@ -328,7 +330,7 @@ Testing with real users then found product bugs: a new organizer's console opene
 
 ## Conclusion
 
-MatchDay Live meets its goal: live scores reach every screen within seconds, and only verified results change the standings. Every functional requirement works on AWS for under USD 10.
+MatchDay Live meets its goal: live scores reach every screen within seconds, and only verified results change the standings. Every functional requirement works on AWS, and the build stayed within its USD 20 budget.
 
 The design is cloud native where it matters. A queue protects the only writer of match state. Events drive standings, brackets and alerts. Managed services scale per request, and the whole platform is code. The changes from the proposal (ECS instead of EKS, rolling deploys) made it cheaper and simpler without changing the architecture. The same platform can host any number of tournaments and, next, other sports.
 

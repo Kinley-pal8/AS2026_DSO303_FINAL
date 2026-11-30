@@ -174,7 +174,8 @@ Defined in `packages/rules/src/match.ts`. Only an `ended` match can be verified.
 
 ## 13. Cost
 
-- **USD 9.09** spent in November before credits, against a **USD 20** budget. Credits left: about **USD 196**.
+- **About USD 17** (USD 16.84) billed in November before credits, against a **USD 20** budget, all paid by credits. Credits left: about **USD 188**. This is the whole account, which also ran a second class project from 29 Nov.
+- **About USD 120 a month** if MatchDay were left running all the time; running compute only for work sessions kept the build under USD 20.
 - Biggest costs: NAT gateway, RDS, the load balancer, Fargate. They only bill while the stacks exist.
 - Savings: ECS instead of EKS (no control plane), one NAT not two, free gateway endpoints for S3 and DynamoDB, smallest task sizes, pay-per-request for everything else, budget alerts at USD 5, 10, 15, 20.
 
@@ -239,7 +240,8 @@ Added beyond the proposal: home page listing every tournament, organizer tools (
 | 30 min | Wait for an official before the organizer is alerted |
 | 2 s | Latency target (NFR1) |
 | 202 | What API Gateway returns for a score command |
-| USD 9.09 / 20 | Spent vs. budget |
+| USD 17 / 20 | November bill vs. budget (whole account) |
+| USD 120 | Monthly cost if always on |
 | 2 | Availability Zones |
 
 ## 19. Test yourself
