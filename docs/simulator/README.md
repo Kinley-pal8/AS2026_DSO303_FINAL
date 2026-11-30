@@ -28,4 +28,4 @@ included.
   own event-driven reference; the client gets 202 once the message is queued.
 - IAM roles on the Fixtures and Scoring services and the Lambdas mirror the CDK grants.
 - The simulator's `$/mo` figure is its own always-on list-price estimate, not the project's bill
-  (about USD 0.14 an hour while deployed, see `docs/status.md`).
+  (about USD 120 a month if always on, see `docs/report.md`).

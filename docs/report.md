@@ -226,7 +226,7 @@ The pipeline is synthesized but wasn't run end to end on the free-plan account. 
 
 ## Cost
 
-November's bill was USD 16.84 before credits, within the USD 20 budget, and promotional credits paid all of it (about USD 188 of credits left on 30 Nov). The figures are from AWS Cost Explorer and the `matchday-limit` budget. They cover the whole account, which also ran a second class project from 29 Nov, so MatchDay's own share is lower.
+November's bill was USD 16.84 before credits, within the USD 20 budget, and promotional credits paid all of it (USD 183 of credits left on 30 Nov). The figures are from AWS Cost Explorer and the `matchday-limit` budget. They cover the whole account, which also ran a second class project from 29 Nov, so MatchDay's own share is lower.
 
 | Service | Cost, 1 to 30 Nov (USD) | What drives it |
 | --- | --- | --- |

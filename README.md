@@ -96,7 +96,7 @@ npm run web:build
 (cd infra && npx cdk deploy MatchDay-Compute MatchDay-Api MatchDay-Frontend MatchDay-Monitoring)
 ```
 
-**Cost:** about USD 0.14 an hour with everything deployed. Destroy Compute and Api after every work
+**Cost:** about USD 120 a month (USD 0.15 to 0.16 an hour) if everything stays deployed; the November bill was about USD 17 for the whole account, on credits. Destroy Compute and Api after every work
 session (`npm run destroy:compute -w infra`); the rest costs little while idle. A USD 20 budget alert
 emails the team.
 

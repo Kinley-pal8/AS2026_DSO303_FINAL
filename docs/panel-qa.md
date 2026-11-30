@@ -103,7 +103,7 @@ Answer in three beats: the decision, the reason, the proof. For example: "We use
 
 | Question | How to answer |
 | --- | --- |
-| How much does it cost to run? | About USD 0.14 an hour with everything deployed: mainly the NAT gateway, the load balancer, four small Fargate tasks, two WAF web ACLs and a micro RDS. The per-request services cost almost nothing at our traffic. |
+| How much does it cost to run? | About USD 120 a month if left on all the time (USD 0.15 to 0.16 an hour), and about USD 17 billed in November for the whole account, all on credits: mainly the NAT gateway, the load balancer, four small Fargate tasks, two WAF web ACLs and a micro RDS. The per-request services cost almost nothing at our traffic. |
 | How did you keep it under budget? | Compute and API stacks destroyed after each session, Fargate Spot, one NAT gateway, free gateway endpoints for S3 and DynamoDB, tags on every resource, and a USD 20 budget alert. |
 | What did the whole project cost? | Paid from free-plan credits; the budget tracks real spend before credits. (Check the Billing console on the day and quote the number.) |
 | What is the most expensive part, and how would you cut it? | The NAT gateway, about USD 0.05 an hour even when idle. In production we would weigh VPC endpoints or public subnets for some tasks; for a demo, destroying the network between sessions removes it. |
